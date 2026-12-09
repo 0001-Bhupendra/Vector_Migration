@@ -1,0 +1,19 @@
+name: Check all files
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check every tracked file
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
