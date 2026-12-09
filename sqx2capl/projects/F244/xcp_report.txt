@@ -1,0 +1,19 @@
+ECU variables (XCP) and missing sources - project F244
+==================================================================
+
+A. ECU variables mapped to an A2L measurement (confirm the name, then bind it in bindings.csv)
+   sys_F247_ParkLightCmd            -> MCore_DeParkLightCmd   [CANDIDATE - confirm]
+   sys_F506_EngineSts               -> MCore_VF506_EngineSts   [CANDIDATE - confirm]
+   sys_F506_StopStartSts            -> MCore_VF506_StopStartSts   [CANDIDATE - confirm]
+   sys_Tc_DeKeySwitchSts            -> MCore_DeKeySwitchSts   [CANDIDATE - confirm]
+
+B. Labels WITHOUT a source on this project (the test lines are commented out / fail)
+   si_sys_C1CAN_BRAKE_FE3_Enable                    used  25x  not available: F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_Enable
+   si_sys_C1CAN_BRAKE_FE3_MsgCounter_tmpsteplen     used  29x  not available: F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_MsgCounter_tmpsteplen
+   si_sys_C1CAN_BRAKE_FE3_crc                       used  29x  not available: F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_crc
+   si_sys_NPS_ParkingLightsCommand                  used  92x  F244: not found (NOT FOUND): CAN/NPS_INFO/ParkingLightsCommand
+   so_sys_F040_KeySts_C1CAN                         used  77x  not available: F244: no C1 CAN, use so_sys_F040_KeySts_BODYCAN
+   so_sys_F040_KeySts_C2CAN                         used  77x  not available: F244: no C2 CAN, use so_sys_F040_KeySts_ACCESSCAN
+
+C. ECU parameters read by Wait_Param (no A2L source: the value must be entered in ms)
+   p_F040_T_MaturationFault_BRAKE_FE3       VALUE MISSING

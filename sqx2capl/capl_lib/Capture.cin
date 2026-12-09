@@ -1,0 +1,326 @@
+/*@!Encoding:1252*/
+/*
+ * Capture.cin - signal capture and classification
+ * ----------------------------------------------------------------------------
+ * Replaces the dSPACE blocks:
+ *   F175_Capture_Initalize (VariablesToCapture)          -> Cap_Clear + Cap_Add
+ *   F175_Capturing_Stimulation_And_Classification frame  -> Cap_Begin ... Cap_End
+ *   Raising_n_Falling_EdgeCounts_and_Max_Min_Values      -> Cap_CheckEdges
+ *   XCP_Raising_n_Falling_Edge                           -> Cap_CheckEdges (XCP label)
+ *   Signal_is_Constant / XCP_Signal_is_Constant          -> Cap_CheckConstant
+ *   Time_Difference_Between_Edges                        -> Cap_CheckTimeDiff
+ *
+ * All tracked labels are sampled every LIB_SAMPLE_MS into one buffer; the checks
+ * are evaluated afterwards on the stored samples, with an optional window
+ * [startMs, stopMs] (stopMs = 0: until the end of the capture). The source
+ * parameters Interval_Start / Interval_Stop map to startMs / stopMs.
+ *
+ * Time resolution of every result is LIB_SAMPLE_MS. A full buffer fails the
+ * checks (never silent).
+ *
+ * Depends on: Lib_Config.cin, Sig_Core.cin.
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+includes
+{
+}
+
+variables
+{
+  msTimer gCapTimer;
+  int     gCapActive       = 0;
+  int     gCapOverflow     = 0;
+  int     gCapTrackerCount = 0;
+  long    gCapN            = 0;        // number of stored samples
+  int64   gCapT0Ns         = 0;
+
+  int     gCapSampleMs     = 0;        // 0 = LIB_SAMPLE_MS; set with Cap_SetSampleMs()
+
+  int     gCapSigId[16];               // size = CAP_MAX_TRACKERS
+  char    gCapName[16][64];
+  double  gCapTimeMs[3000];            // size = CAP_MAX_SAMPLES
+  double  gCapVal[16][3000];           // [CAP_MAX_TRACKERS][CAP_MAX_SAMPLES]
+
+  // Result of the last _Cap_Analyze()
+  int     gCapRise         = 0;
+  int     gCapFall         = 0;
+  double  gCapMin          = 0;
+  double  gCapMax          = 0;
+  long    gCapWinSamples   = 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Sampler
+ * ------------------------------------------------------------------------ */
+
+void _Cap_Sample()
+{
+  int i;
+
+  if (gCapN >= CAP_MAX_SAMPLES)
+  {
+    gCapOverflow = 1;
+    gCapActive = 0;
+    return;
+  }
+
+  gCapTimeMs[gCapN] = (double)(timeNowNS() - gCapT0Ns) / 1000000.0;
+  for (i = 0; i < gCapTrackerCount; i++)
+  {
+    gCapVal[i][gCapN] = Sig_ReadId(gCapSigId[i]);
+  }
+  gCapN++;
+}
+
+on timer gCapTimer
+{
+  if (gCapActive)
+  {
+    _Cap_Sample();
+    if (gCapActive) setTimer(gCapTimer, gCapSampleMs);
+  }
+}
+
+// Called from on stopMeasurement (Test_Common.cin).
+void Cap_Shutdown()
+{
+  gCapActive = 0;
+  cancelTimer(gCapTimer);
+}
+
+/* ---------------------------------------------------------------------------
+ * Setup (F175_Capture_Initalize)
+ * ------------------------------------------------------------------------ */
+
+void Cap_Clear()
+{
+  Cap_Shutdown();
+  gCapSampleMs = LIB_SAMPLE_MS;
+  gCapTrackerCount = 0;
+  gCapN = 0;
+  gCapOverflow = 0;
+}
+
+// Add a label to the capture. Returns the tracker index, or -1 if the list is full.
+// A label without source is still added; its checks fail with a clear message.
+int Cap_Add(char label[])
+{
+  if (gCapTrackerCount >= CAP_MAX_TRACKERS) return -1;
+
+  gCapSigId[gCapTrackerCount] = Sig_Find(label);
+  snprintf(gCapName[gCapTrackerCount], elcount(gCapName[gCapTrackerCount]), "%s", label);
+  gCapTrackerCount++;
+  return gCapTrackerCount - 1;
+}
+
+// Sample period of the NEXT capture (ms). The buffer holds CAP_MAX_SAMPLES samples, so a
+// window longer than CAP_MAX_SAMPLES * LIB_SAMPLE_MS (30 s) needs a larger period. The
+// time resolution of every result of that capture becomes this period.
+void Cap_SetSampleMs(int ms)
+{
+  if (ms < LIB_SAMPLE_MS) ms = LIB_SAMPLE_MS;
+  gCapSampleMs = ms;
+}
+
+/* ---------------------------------------------------------------------------
+ * Capture window (frame of F175_Capturing_Stimulation_And_Classification)
+ * ------------------------------------------------------------------------ */
+
+// Start sampling. The first sample (t = 0) is the value at the start of the window.
+testfunction Cap_Begin(char tc[])
+{
+  if (gCapTrackerCount == 0)
+  {
+    testStepFail(tc, "Cap_Begin: no tracker added");
+    return;
+  }
+
+  if (gCapSampleMs <= 0) gCapSampleMs = LIB_SAMPLE_MS;
+
+  gCapN = 0;
+  gCapOverflow = 0;
+  gCapT0Ns = timeNowNS();
+  _Cap_Sample();
+  gCapActive = 1;
+  setTimer(gCapTimer, gCapSampleMs);
+  TestStep(tc, "Capture started (%d signals, %d ms)", gCapTrackerCount, gCapSampleMs);
+}
+
+// Observe for tailMs after the last stimulus, then stop.
+testfunction Cap_End(char tc[], dword tailMs)
+{
+  testWaitForTimeout(tailMs);
+  Cap_Shutdown();
+  _Cap_Sample();                 // final sample at the end of the window
+
+  if (gCapOverflow)
+    testStepFail(tc, "Capture buffer full (%d samples): window too long, use Cap_SetSampleMs()", CAP_MAX_SAMPLES);
+  else
+    TestStep(tc, "Capture stopped (%d samples, %.0f ms)", gCapN, gCapTimeMs[gCapN - 1]);
+}
+
+/* ---------------------------------------------------------------------------
+ * Evaluation
+ * ------------------------------------------------------------------------ */
+
+int _Cap_InWindow(long i, double startMs, double stopMs)
+{
+  if (gCapTimeMs[i] < startMs) return 0;
+  if (stopMs > 0 && gCapTimeMs[i] > stopMs) return 0;
+  return 1;
+}
+
+// Check that the tracker can be evaluated. Returns 1 if yes, otherwise writes a verdict.
+int _Cap_Usable(char tc[], int idx)
+{
+  if (idx < 0 || idx >= gCapTrackerCount)
+  {
+    testStepFail(tc, "Capture: invalid tracker index %d", idx);
+    return 0;
+  }
+  if (gCapSigId[idx] < 0 || !Gen_SigAvailable(gCapSigId[idx]))
+  {
+    testStepFail(tc, "Capture: %s has no source on this project", gCapName[idx]);
+    return 0;
+  }
+  if (gCapOverflow)
+  {
+    testStepFail(tc, "Capture: %s - buffer overflowed, result invalid", gCapName[idx]);
+    return 0;
+  }
+  if (gCapN == 0)
+  {
+    testStepFail(tc, "Capture: %s - no samples (Cap_Begin not called)", gCapName[idx]);
+    return 0;
+  }
+  return 1;
+}
+
+// Rising/falling edges, min and max of one tracker inside the window.
+// The first sample of the window is the baseline (no edge is counted for it).
+void _Cap_Analyze(int idx, double startMs, double stopMs)
+{
+  long   i;
+  double prev;
+  double v;
+  int    first;
+
+  gCapRise = 0;
+  gCapFall = 0;
+  gCapMin = 0;
+  gCapMax = 0;
+  gCapWinSamples = 0;
+  prev = 0;
+  first = 1;
+
+  for (i = 0; i < gCapN; i++)
+  {
+    if (!_Cap_InWindow(i, startMs, stopMs)) continue;
+
+    v = gCapVal[idx][i];
+    if (first)
+    {
+      gCapMin = v;
+      gCapMax = v;
+      first = 0;
+    }
+    else
+    {
+      if (v < gCapMin) gCapMin = v;
+      if (v > gCapMax) gCapMax = v;
+      if (v > prev) gCapRise++;
+      else if (v < prev) gCapFall++;
+    }
+    prev = v;
+    gCapWinSamples++;
+  }
+}
+
+// Signal_is_Constant / XCP_Signal_is_Constant
+testfunction Cap_CheckConstant(char tc[], int idx, double expected, double tol, double startMs, double stopMs)
+{
+  if (!_Cap_Usable(tc, idx)) return;
+
+  _Cap_Analyze(idx, startMs, stopMs);
+
+  if (gCapWinSamples == 0)
+    testStepFail(tc, "%s: no samples in window %.0f..%.0f ms", gCapName[idx], startMs, stopMs);
+  else if (Lib_AbsD(gCapMin - expected) <= tol + LIB_EPS && Lib_AbsD(gCapMax - expected) <= tol + LIB_EPS)
+    testStepPass(tc, "%s constant at %.3f (%d samples)", gCapName[idx], expected, gCapWinSamples);
+  else
+    testStepFail(tc, "%s expected constant %.3f, got min %.3f max %.3f (%d samples)",
+                 gCapName[idx], expected, gCapMin, gCapMax, gCapWinSamples);
+}
+
+// Raising_n_Falling_EdgeCounts_and_Max_Min_Values / XCP_Raising_n_Falling_Edge
+testfunction Cap_CheckEdges(char tc[], int idx, int nRise, int nFall, double minV, double maxV, double startMs, double stopMs)
+{
+  if (!_Cap_Usable(tc, idx)) return;
+
+  _Cap_Analyze(idx, startMs, stopMs);
+
+  if (gCapWinSamples == 0)
+  {
+    testStepFail(tc, "%s: no samples in window %.0f..%.0f ms", gCapName[idx], startMs, stopMs);
+    return;
+  }
+
+  if (gCapRise == nRise && gCapFall == nFall
+      && Lib_AbsD(gCapMax - maxV) <= LIB_EPS && Lib_AbsD(gCapMin - minV) <= LIB_EPS)
+  {
+    testStepPass(tc, "%s rising=%d falling=%d max=%.3f min=%.3f",
+                 gCapName[idx], gCapRise, gCapFall, gCapMax, gCapMin);
+  }
+  else
+  {
+    testStepFail(tc, "%s expected rising=%d falling=%d max=%.3f min=%.3f, got rising=%d falling=%d max=%.3f min=%.3f",
+                 gCapName[idx], nRise, nFall, maxV, minV, gCapRise, gCapFall, gCapMax, gCapMin);
+  }
+}
+
+// Time of the first edge of the given direction at or after fromIdx. Returns the
+// sample index, or -1 if there is none.
+long _Cap_FindEdge(int idx, int edge, long fromIdx)
+{
+  long i;
+
+  for (i = fromIdx; i < gCapN; i++)
+  {
+    if (i == 0) continue;
+    if (edge == EDGE_RISING  && gCapVal[idx][i] > gCapVal[idx][i - 1]) return i;
+    if (edge == EDGE_FALLING && gCapVal[idx][i] < gCapVal[idx][i - 1]) return i;
+  }
+  return -1;
+}
+
+// Time_Difference_Between_Edges: first edge A on tracker idxA, then the first edge B
+// on tracker idxB after it. Delta (s) must equal expectedS within tolS.
+testfunction Cap_CheckTimeDiff(char tc[], int idxA, int edgeA, int idxB, int edgeB, double expectedS, double tolS)
+{
+  long   a;
+  long   b;
+  double deltaS;
+
+  if (!_Cap_Usable(tc, idxA)) return;
+  if (!_Cap_Usable(tc, idxB)) return;
+
+  a = _Cap_FindEdge(idxA, edgeA, 1);
+  if (a < 0)
+  {
+    testStepFail(tc, "%s: edge %d not found", gCapName[idxA], edgeA);
+    return;
+  }
+  b = _Cap_FindEdge(idxB, edgeB, a + 1);
+  if (b < 0)
+  {
+    testStepFail(tc, "%s: edge %d not found after edge of %s", gCapName[idxB], edgeB, gCapName[idxA]);
+    return;
+  }
+
+  deltaS = (gCapTimeMs[b] - gCapTimeMs[a]) / 1000.0;
+  if (Lib_AbsD(deltaS - expectedS) <= tolS + LIB_EPS)
+    testStepPass(tc, "%s -> %s: %.3f s (expected %.3f +/- %.3f)", gCapName[idxA], gCapName[idxB], deltaS, expectedS, tolS);
+  else
+    testStepFail(tc, "%s -> %s: %.3f s, expected %.3f +/- %.3f", gCapName[idxA], gCapName[idxB], deltaS, expectedS, tolS);
+}

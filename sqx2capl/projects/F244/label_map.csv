@@ -1,0 +1,34 @@
+﻿label;uses;kind;target;writable;status;note
+Power_Unit;0;SYSVAR;Power_Unit;1;OK;dSPACE proxy parameter
+Power_Unit_Extended;0;SYSVAR;Power_Unit_Extended;1;OK;dSPACE proxy parameter
+si_sys_C1CAN_BRAKE_FE3_Enable;25;NONE;;0;not available;F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_Enable
+si_sys_C1CAN_BRAKE_FE3_MsgCounter_tmpsteplen;29;NONE;;0;not available;F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_MsgCounter_tmpsteplen
+si_sys_C1CAN_BRAKE_FE3_crc;29;NONE;;0;not available;F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_crc
+si_sys_Global_ACCESSCAN_Enable;2;SYSVAR;si_sys_Global_ACCESSCAN_Enable;1;OK;rest-bus control
+si_sys_Global_BHCAN_Enable;2;SYSVAR;si_sys_Global_BHCAN_Enable;1;OK;rest-bus control
+si_sys_Global_BODYCAN_Enable;2;SYSVAR;si_sys_Global_BODYCAN_Enable;1;OK;rest-bus control
+si_sys_HW_Hazard_Command;0;HIL;I_S_HAZ;1;OK;VT channel (dSPACE_Link)
+si_sys_NCM_EngineSts;141;BUS;$F244_BODY::PWT_STATUS_2::EngineSts;1;OK (renamed, same ID);BODY 0x5A1
+si_sys_NCM_StopStartSts;107;BUS;$F244_BODY::PWT_STATUS_2::StopStartSts;1;OK (renamed, same ID);BODY 0x5A1
+si_sys_NFR_NFR_Speed_FA;81;BUS;$F244_BODY::NFR_SPEED::NFR_Speed_FA;1;OK (renamed, same ID);BODY 0x20C
+si_sys_NFR_NFR_Speed_FA_FailSts;93;BUS;$F244_BODY::NFR_SPEED::NFR_Speed_FA_FailSts;1;OK (renamed, same ID);BODY 0x20C
+si_sys_NFR_SPEED_Enable;25;SYSVAR;si_sys_NFR_SPEED_Enable;1;OK;rest-bus control
+si_sys_NFR_SPEED_MsgCounter_tmpsteplen;24;SYSVAR;si_sys_NFR_SPEED_MsgCounter_tmpsteplen;1;OK;rest-bus control
+si_sys_NFR_SPEED_crc;24;SYSVAR;si_sys_NFR_SPEED_crc;1;OK;rest-bus control
+si_sys_NPS_ParkingLightsCommand;92;NONE;;0;F244: not found (NOT FOUND);CAN/NPS_INFO/ParkingLightsCommand
+si_sys_PWT_STATUS_2_Enable;5;SYSVAR;si_sys_PWT_STATUS_2_Enable;1;OK;rest-bus control
+si_sys_TcSen_bTerm15_1;138;HIL;I_S_T15;1;OK;VT channel (dSPACE_Link)
+si_sys_TcSen_bTerm15_2;158;HIL;I_S_T15_RED;1;OK;VT channel (dSPACE_Link)
+si_sys_TcSen_bTermS;130;HIL;I_S_TS;1;OK;VT channel (dSPACE_Link)
+so_sys_F008_SBMT_GloveBox;0;HIL;O_S_SBMT_GLVBX_LGT;1;OK;VT channel (dSPACE_Link)
+so_sys_F040_KeySts_ACCESSCAN;48;BUS;$F244_ACCESS::STATUS_B_CAN::KeySts;0;alias, OK;ACCESS 0x560
+so_sys_F040_KeySts_BHCAN;125;BUS;$F244_BH::STATUS_NBC::KeySts;0;OK;BH 0x380
+so_sys_F040_KeySts_BODYCAN;48;BUS;$F244_BODY::STATUS_B_CAN::KeySts;0;alias, OK;BODY 0x560
+so_sys_F040_KeySts_C1CAN;77;NONE;;0;not available;F244: no C1 CAN, use so_sys_F040_KeySts_BODYCAN
+so_sys_F040_KeySts_C2CAN;77;NONE;;0;not available;F244: no C2 CAN, use so_sys_F040_KeySts_ACCESSCAN
+so_sys_F051_HazardLightSts;0;BUS;$F244_BODY::VEHSTAT_V2::HazardLightSts;0;alias, OK;BODY 0x520
+so_sys_NWM_NBC_SystemCommand;2;BUS;$F244_BH::NWM_NBC::SystemCommand;0;OK;BH 0x700
+sys_F247_ParkLightCmd;44;XCP;MCore_DeParkLightCmd;0;CANDIDATE - confirm;A2L name guessed from the label
+sys_F506_EngineSts;51;XCP;MCore_VF506_EngineSts;0;CANDIDATE - confirm;A2L name guessed from the label
+sys_F506_StopStartSts;40;XCP;MCore_VF506_StopStartSts;0;CANDIDATE - confirm;A2L name guessed from the label
+sys_Tc_DeKeySwitchSts;66;XCP;MCore_DeKeySwitchSts;0;CANDIDATE - confirm;A2L name guessed from the label

@@ -1,0 +1,141 @@
+/*@!Encoding:1252*/
+/*
+ * Sig_Core.cin - signal access by dSPACE label (RT_WriteVariable / Read / capture)
+ * ----------------------------------------------------------------------------
+ * Every stimulus and observed value of the converted sequences is addressed by its
+ * dSPACE label (si_sys_*, so_sys_*, sys_*). This library is project independent;
+ * the label -> source mapping (VT channel, DBC signal, XCP variable, system
+ * variable) is a GENERATED table that must provide these functions:
+ *
+ *   int    Gen_SigIdByLabel(char label[]);   // id >= 0, or -1 if the label is unknown
+ *   int    Gen_SigAvailable(int id);         // 0 if the label has no source on this project
+ *   int    Gen_SigWritable(int id);          // 0 for observed (read-only) signals
+ *   double Gen_SigRead(int id);
+ *   void   Gen_SigWrite(int id, double value);
+ * The table is <out>/<project>/generated/Gen_Signals.cin, written by the tool (app/signal_table.py)
+ * and is
+ * included by Lib_All.cin BEFORE this file (CAPL needs a function defined before its use).
+ *
+ * Replaces dSPACE blocks: RT_WriteVariable, Read, Wait (value wait), Proxy_write
+ * (as label write).
+ *
+ * Test functions cannot return values: use Sig_Read() / gSigOk for reads,
+ * the verdict is written inside the test functions.
+ *
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+includes
+{
+}
+
+variables
+{
+  int gSigOk = 0;       // 1 if the last Sig_Read / Sig_ReadId had a valid source
+}
+
+/* ---------------------------------------------------------------------------
+ * Helpers
+ * ------------------------------------------------------------------------ */
+
+double Lib_AbsD(double x)
+{
+  if (x < 0) return -x;
+  return x;
+}
+
+/* ---------------------------------------------------------------------------
+ * Non-verdict access (usable from timers and other non-test code)
+ * ------------------------------------------------------------------------ */
+
+int Sig_Find(char label[])
+{
+  return Gen_SigIdByLabel(label);
+}
+
+// Returns 0 and sets gSigOk = 0 if the id is invalid or has no source.
+double Sig_ReadId(int id)
+{
+  gSigOk = 0;
+  if (id < 0) return 0;
+  if (!Gen_SigAvailable(id)) return 0;
+  gSigOk = 1;
+  return Gen_SigRead(id);
+}
+
+double Sig_Read(char label[])
+{
+  return Sig_ReadId(Sig_Find(label));
+}
+
+/* ---------------------------------------------------------------------------
+ * Test functions
+ * ------------------------------------------------------------------------ */
+
+// RT_WriteVariable. Fails if the label is unknown or has no source: the converter
+// comments such labels out ("<project>: not found"), so a hit here is a defect.
+testfunction Sig_Write(char tc[], char label[], double value)
+{
+  int id;
+
+  id = Sig_Find(label);
+  if (id < 0)
+  {
+    testStepFail(tc, "Write %s = %.3f: label not in signal table", label, value);
+    return;
+  }
+  if (!Gen_SigAvailable(id))
+  {
+    testStepFail(tc, "Write %s = %.3f: label has no source on this project", label, value);
+    return;
+  }
+  if (!Gen_SigWritable(id))
+  {
+    testStepFail(tc, "Write %s = %.3f: label is read-only (observed signal)", label, value);
+    return;
+  }
+
+  TestStep(tc, "%s = %.3f", label, value);
+  Gen_SigWrite(id, value);
+}
+
+// Read block with expected value.
+testfunction Sig_CheckEq(char tc[], char label[], double expected, double tol)
+{
+  double v;
+
+  v = Sig_Read(label);
+  if (!gSigOk)
+  {
+    testStepFail(tc, "%s: no source, expected %.3f", label, expected);
+    return;
+  }
+
+  if (Lib_AbsD(v - expected) <= tol + LIB_EPS)
+    testStepPass(tc, "%s = %.3f (expected %.3f)", label, v, expected);
+  else
+    testStepFail(tc, "%s = %.3f, expected %.3f (tolerance %.3f)", label, v, expected, tol);
+}
+
+// Wait until the label equals the expected value (polling). Verdict at the end.
+testfunction Sig_WaitEq(char tc[], char label[], double expected, double tol, dword timeoutMs)
+{
+  double v;
+  dword  waited;
+
+  waited = 0;
+  v = Sig_Read(label);
+  while (gSigOk && Lib_AbsD(v - expected) > tol + LIB_EPS && waited < timeoutMs)
+  {
+    testWaitForTimeout(LIB_WAIT_POLL_MS);
+    waited += LIB_WAIT_POLL_MS;
+    v = Sig_Read(label);
+  }
+
+  if (!gSigOk)
+    testStepFail(tc, "%s: no source", label);
+  else if (Lib_AbsD(v - expected) <= tol + LIB_EPS)
+    testStepPass(tc, "%s reached %.3f after %d ms", label, expected, waited);
+  else
+    testStepFail(tc, "%s = %.3f after %d ms, expected %.3f", label, v, timeoutMs, expected);
+}

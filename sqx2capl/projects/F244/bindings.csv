@@ -1,0 +1,19 @@
+﻿label;kind;sim_target;real_target;hint
+Power_Unit;SYSVAR;Ctl::Power_Unit;;dSPACE proxy parameter
+Power_Unit_Extended;SYSVAR;Ctl::Power_Unit_Extended;;dSPACE proxy parameter
+si_sys_Global_ACCESSCAN_Enable;SYSVAR;Ctl::si_sys_Global_ACCESSCAN_Enable;;rest-bus control
+si_sys_Global_BHCAN_Enable;SYSVAR;Ctl::si_sys_Global_BHCAN_Enable;;rest-bus control
+si_sys_Global_BODYCAN_Enable;SYSVAR;Ctl::si_sys_Global_BODYCAN_Enable;;rest-bus control
+si_sys_HW_Hazard_Command;HIL;HIL::I_S_HAZ;;VT channel (dSPACE_Link)
+si_sys_NFR_SPEED_Enable;SYSVAR;Ctl::si_sys_NFR_SPEED_Enable;;rest-bus control
+si_sys_NFR_SPEED_MsgCounter_tmpsteplen;SYSVAR;Ctl::si_sys_NFR_SPEED_MsgCounter_tmpsteplen;;rest-bus control
+si_sys_NFR_SPEED_crc;SYSVAR;Ctl::si_sys_NFR_SPEED_crc;;rest-bus control
+si_sys_PWT_STATUS_2_Enable;SYSVAR;Ctl::si_sys_PWT_STATUS_2_Enable;;rest-bus control
+si_sys_TcSen_bTerm15_1;HIL;HIL::I_S_T15;;VT channel (dSPACE_Link)
+si_sys_TcSen_bTerm15_2;HIL;HIL::I_S_T15_RED;;VT channel (dSPACE_Link)
+si_sys_TcSen_bTermS;HIL;HIL::I_S_TS;;VT channel (dSPACE_Link)
+so_sys_F008_SBMT_GloveBox;HIL;HIL::O_S_SBMT_GLVBX_LGT;;VT channel (dSPACE_Link)
+sys_F247_ParkLightCmd;XCP;XCP::MCore_DeParkLightCmd;;A2L name guessed from the label
+sys_F506_EngineSts;XCP;XCP::MCore_VF506_EngineSts;;A2L name guessed from the label
+sys_F506_StopStartSts;XCP;XCP::MCore_VF506_StopStartSts;;A2L name guessed from the label
+sys_Tc_DeKeySwitchSts;XCP;XCP::MCore_DeKeySwitchSts;;A2L name guessed from the label

@@ -1,0 +1,411 @@
+/*@!Encoding:1252*/
+/*
+ * Diag_Core.cin - UDS diagnostics on the BCM (CDD ECU qualifier NBC)
+ * ----------------------------------------------------------------------------
+ * Replaces the dSPACE blocks:
+ *   Diag_ClearAllDTCs                      -> Diag_ClearAllDtcs
+ *   Check_DTC_Status / DTC_Active / DTC_Passive -> Diag_CheckDtcStatus
+ *   DTC_Mat_And_DeMat_Time_Measurement     -> Diag_MarkTrigger + Diag_CheckTransitionTime
+ *   (session control, tester present)      -> Diag_Session, Diag_Ping
+ *
+ * Requests come from the project CDD (qualifiers in analysis/cdd_service_qualifiers.txt).
+ * The PDU bytes are written with diagSetPrimitiveByte, so no CDD parameter names are needed.
+ *
+ * Test functions cannot return values; results are in globals:
+ *   gDiagOk        1 = positive response        gDiagNrc     NRC of a negative response
+ *   gDiagRsp[]     response bytes               gDiagRspLen  response length
+ *   gDtcCount / gDtcCode[] / gDtcStatus[]       list of the last Diag_ReadDtcByStatus
+ *
+ * DTC encoding = the dSPACE one (Check_DTC_Status): request 19 02 2F; the DTC is the 3 byte code
+ * from the project DTC table ("U1A2292" -> "0xDA2292"), written by the converter as "0xDA2292".
+ * Active = status byte 0x2F, Passive = 0x2E, Not_Active = DTC not in the answer.
+ * If a DTC is not in the table the converter passes the SAE text ("U1A2292"); the library then
+ * derives the code per SAE J2012 (P=0 C=1 B=2 U=3 in the top two bits). Checked against the
+ * dSPACE table: 370 of 371 entries are identical; B101713 is 0x901613 in dSPACE (the table wins).
+ *
+ * VERIFY ON FIRST COMPILE (CANoe 20): diagGetPrimitiveByte, diagSetPrimitiveByte,
+ * diagResize, diagGetPrimitiveSize, testWaitForDiagResponse, the "diagRequest *"
+ * parameter type and the qualifier names below.
+ *
+ * Depends on: Lib_Config.cin, Sig_Core.cin.
+ * NOT COMPILED.
+ */
+
+includes
+{
+}
+
+variables
+{
+  diagRequest NBC.Default_Start                      gDiagReqDefault;
+  diagRequest NBC.ExtendedDiagnostic_Start           gDiagReqExtended;
+  diagRequest NBC.FaultMem_SUBF_02                   gDiagReqDtcStatus;
+  diagRequest NBC.FaultMem_Clear                     gDiagReqClear;
+  diagRequest NBC.TesterPresent_Tester_Prresent      gDiagReqTester;
+
+  int     gDiagWaiting = 0;
+  int     gDiagOk      = 0;
+  int     gDiagNrc     = 0;
+  int     gDiagRspLen  = 0;
+  byte    gDiagRsp[512];
+
+  // DTC list of the last Diag_ReadDtcByStatus() (size 64)
+  int     gDtcCount    = 0;
+  dword   gDtcCode[64];
+  byte    gDtcStatus[64];
+
+  // Trigger time for the maturation / dematuration measurement
+  int64   gDiagTriggerNs = 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Response capture (only while a request of this library is pending)
+ * ------------------------------------------------------------------------ */
+
+on diagResponse *
+{
+  long i;
+  long n;
+
+  if (!gDiagWaiting) return;
+
+  n = diagGetPrimitiveSize(this);
+  if (n > 512) n = 512;
+  for (i = 0; i < n; i++)
+  {
+    gDiagRsp[i] = diagGetPrimitiveByte(this, i);
+  }
+  gDiagRspLen = n;
+  gDiagWaiting = 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Generic request execution
+ * ------------------------------------------------------------------------ */
+
+// Send a request and wait for the response. Sets gDiagOk / gDiagNrc / gDiagRsp.
+testfunction Diag_Exec(diagRequest * req, dword timeoutMs)
+{
+  long r;
+
+  gDiagOk = 0;
+  gDiagNrc = 0;
+  gDiagRspLen = 0;
+  gDiagWaiting = 1;
+
+  diagSendRequest(req);
+  r = testWaitForDiagResponse(req, timeoutMs);
+  if (r == 1 && gDiagRspLen == 0)
+  {
+    testWaitForTimeout(LIB_SAMPLE_MS);       // let the response event handler run
+  }
+  gDiagWaiting = 0;
+
+  if (gDiagRspLen > 0)
+  {
+    if (gDiagRsp[0] == UDS_RSP_NEGATIVE)
+    {
+      if (gDiagRspLen > 2) gDiagNrc = gDiagRsp[2];
+    }
+    else
+    {
+      gDiagOk = 1;
+    }
+  }
+}
+
+// Execute and write a verdict. expectedSid = request SID + 0x40.
+testfunction Diag_ExecCheck(char tc[], char what[], diagRequest * req, byte expectedSid)
+{
+  Diag_Exec(req, LIB_DIAG_TIMEOUT_MS);
+
+  if (gDiagRspLen == 0)
+    testStepFail(tc, "%s: no response within %d ms", what, LIB_DIAG_TIMEOUT_MS);
+  else if (!gDiagOk)
+    testStepFail(tc, "%s: negative response, NRC 0x%02X", what, gDiagNrc);
+  else if (gDiagRsp[0] != expectedSid)
+    testStepFail(tc, "%s: unexpected response SID 0x%02X (expected 0x%02X)", what, gDiagRsp[0], expectedSid);
+  else
+    testStepPass(tc, "%s: positive response (%d bytes)", what, gDiagRspLen);
+
+  gDiagOk = (gDiagRspLen > 0 && gDiagRsp[0] == expectedSid);
+}
+
+/* ---------------------------------------------------------------------------
+ * Session and tester present
+ * ------------------------------------------------------------------------ */
+
+// 1 = default session (10 01), 3 = extended session (10 03)
+testfunction Diag_Session(char tc[], int session)
+{
+  if (session == 3)
+    Diag_ExecCheck(tc, "Extended session (10 03)", gDiagReqExtended, UDS_RSP_SESSION);
+  else
+    Diag_ExecCheck(tc, "Default session (10 01)", gDiagReqDefault, UDS_RSP_SESSION);
+}
+
+// Tester present (3E 00): proves that the ECU answers diagnostics.
+testfunction Diag_Ping(char tc[])
+{
+  Diag_Exec(gDiagReqTester, LIB_DIAG_TIMEOUT_MS);
+  if (gDiagOk)
+    testStepPass(tc, "ECU answers diagnostic requests");
+  else
+    testStepFail(tc, "ECU does not answer diagnostic requests (length %d, NRC 0x%02X)", gDiagRspLen, gDiagNrc);
+}
+
+/* ---------------------------------------------------------------------------
+ * DTC helpers
+ * ------------------------------------------------------------------------ */
+
+int _Diag_HexDigit(char c)
+{
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  return -1;
+}
+
+// "U1A2292" (SAE, 7 chars) or "0xDA2292" (raw, 8 chars) -> 24 bit code, DTC_INVALID on error.
+dword Diag_DtcFromString(char s[])
+{
+  dword v;
+  int   i;
+  int   d;
+  int   type;
+
+  if (strlen(s) == 8 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
+  {
+    v = 0;
+    for (i = 2; i < 8; i++)
+    {
+      d = _Diag_HexDigit(s[i]);
+      if (d < 0) return DTC_INVALID;
+      v = (v << 4) | d;
+    }
+    return v;
+  }
+
+  if (strlen(s) == 7)
+  {
+    switch (s[0])
+    {
+      case 'P': type = 0; break;
+      case 'C': type = 1; break;
+      case 'B': type = 2; break;
+      case 'U': type = 3; break;
+      default:  return DTC_INVALID;
+    }
+    d = s[1] - '0';
+    if (d < 0 || d > 3) return DTC_INVALID;
+    i = _Diag_HexDigit(s[2]);
+    if (i < 0) return DTC_INVALID;
+
+    // high byte = type (2 bit) | digit 2 (2 bit) | digit 3 (4 bit)
+    v = ((dword)((type << 6) | (d << 4) | i)) << 16;
+    for (i = 3; i < 7; i++)
+    {
+      d = _Diag_HexDigit(s[i]);
+      if (d < 0) return DTC_INVALID;
+      v |= ((dword)d << ((6 - i) * 4));      // remaining 4 hex digits = mid + low byte
+    }
+    return v;
+  }
+  return DTC_INVALID;
+}
+
+// Status byte of a DTC in the last read list, or -1 if it is not stored.
+long Diag_DtcStatusOf(dword dtc)
+{
+  int i;
+
+  for (i = 0; i < gDtcCount; i++)
+  {
+    if (gDtcCode[i] == dtc) return gDtcStatus[i];
+  }
+  return -1;
+}
+
+// dSPACE state of a status byte (-1 = not stored): exactly 0x2F = Active, exactly 0x2E = Passive.
+int Diag_DtcState(long status)
+{
+  if (status < 0) return DTC_NOT_ACTIVE;
+  if (status == DTC_STATUS_DS_ACTIVE)  return DTC_ACTIVE;
+  if (status == DTC_STATUS_DS_PASSIVE) return DTC_PASSIVE;
+  return DTC_OTHER;
+}
+
+void _Diag_StateName(int state, char out[])
+{
+  switch (state)
+  {
+    case 1:  snprintf(out, elcount(out), "Active");     break;   // DTC_ACTIVE
+    case 2:  snprintf(out, elcount(out), "Passive");    break;   // DTC_PASSIVE
+    case 3:  snprintf(out, elcount(out), "Other");      break;   // DTC_OTHER
+    default: snprintf(out, elcount(out), "Not_Active"); break;   // DTC_NOT_ACTIVE
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * DTC services
+ * ------------------------------------------------------------------------ */
+
+// 19 02 <mask>. Fills gDtcCount / gDtcCode[] / gDtcStatus[]. Result in gDiagOk.
+testfunction Diag_ReadDtcByStatus(byte statusMask)
+{
+  long i;
+
+  gDtcCount = 0;
+  diagResize(gDiagReqDtcStatus, 3);
+  diagSetPrimitiveByte(gDiagReqDtcStatus, 0, UDS_SID_READ_DTC);
+  diagSetPrimitiveByte(gDiagReqDtcStatus, 1, UDS_SUBF_DTC_BY_STATUS);
+  diagSetPrimitiveByte(gDiagReqDtcStatus, 2, statusMask);
+  Diag_Exec(gDiagReqDtcStatus, LIB_DIAG_TIMEOUT_MS);
+
+  if (!gDiagOk || gDiagRspLen < 3 || gDiagRsp[0] != UDS_RSP_READ_DTC)
+  {
+    gDiagOk = 0;
+    return;
+  }
+
+  // 59 02 <availabilityMask> { DTC high, mid, low, status } ...
+  for (i = 3; i + 3 < gDiagRspLen && gDtcCount < 64; i += 4)
+  {
+    gDtcCode[gDtcCount]   = ((dword)gDiagRsp[i] << 16) | ((dword)gDiagRsp[i + 1] << 8) | (dword)gDiagRsp[i + 2];
+    gDtcStatus[gDtcCount] = gDiagRsp[i + 3];
+    gDtcCount++;
+  }
+}
+
+// Diag_ClearAllDTCs: 14 FF FF FF
+testfunction Diag_ClearAllDtcs(char tc[])
+{
+  diagResize(gDiagReqClear, 4);
+  diagSetPrimitiveByte(gDiagReqClear, 0, UDS_SID_CLEAR_DTC);
+  diagSetPrimitiveByte(gDiagReqClear, 1, 0xFF);
+  diagSetPrimitiveByte(gDiagReqClear, 2, 0xFF);
+  diagSetPrimitiveByte(gDiagReqClear, 3, 0xFF);
+  Diag_ExecCheck(tc, "Clear all DTCs (14 FF FF FF)", gDiagReqClear, UDS_RSP_CLEAR_DTC);
+}
+
+// Check_DTC_Status / DTC_Active / DTC_Passive. expected = DTC_NOT_ACTIVE / DTC_ACTIVE / DTC_PASSIVE.
+testfunction Diag_CheckDtcStatus(char tc[], char dtcText[], int expected)
+{
+  dword dtc;
+  long  status;
+  int   state;
+  char  expTxt[16];
+  char  actTxt[16];
+
+  dtc = Diag_DtcFromString(dtcText);
+  if (dtc == DTC_INVALID)
+  {
+    testStepFail(tc, "Invalid DTC string '%s'", dtcText);
+    return;
+  }
+
+  Diag_ReadDtcByStatus(DTC_REQUEST_MASK);
+  if (!gDiagOk)
+  {
+    testStepFail(tc, "DTC %s: read DTC by status failed (NRC 0x%02X, length %d)", dtcText, gDiagNrc, gDiagRspLen);
+    return;
+  }
+
+  status = Diag_DtcStatusOf(dtc);
+  state  = Diag_DtcState(status);
+  _Diag_StateName(expected, expTxt);
+  _Diag_StateName(state, actTxt);
+
+  if (state == expected)
+    testStepPass(tc, "DTC %s is %s (status 0x%02X)", dtcText, actTxt, status);
+  else
+    testStepFail(tc, "DTC %s expected %s, got %s (status 0x%02X)", dtcText, expTxt, actTxt, status);
+}
+
+// No DTC stored (any status bit).
+testfunction Diag_CheckNoDtc(char tc[])
+{
+  Diag_ReadDtcByStatus(DTC_STATUS_MASK_ALL);
+  if (!gDiagOk)
+    testStepFail(tc, "Read DTC by status failed (NRC 0x%02X, length %d)", gDiagNrc, gDiagRspLen);
+  else if (gDtcCount == 0)
+    testStepPass(tc, "No DTC stored");
+  else
+    testStepFail(tc, "%d DTC(s) stored, first 0x%06X status 0x%02X", gDtcCount, gDtcCode[0], gDtcStatus[0]);
+}
+
+/* ---------------------------------------------------------------------------
+ * Maturation / dematuration time
+ * ------------------------------------------------------------------------ */
+
+// Call directly after the stimulus that starts the fault (maturation) or removes it
+// (dematuration).
+void Diag_MarkTrigger()
+{
+  gDiagTriggerNs = timeNowNS();
+}
+
+// DTC_Mat_And_DeMat_Time_Measurement (Operator = Equal): poll the DTC every
+// LIB_DIAG_POLL_MS until it is Active (maturation) or no longer Active
+// (dematuration); the time since Diag_MarkTrigger must equal expectedS +/- tolS.
+// The resolution is LIB_DIAG_POLL_MS plus the response time; choose tolS accordingly.
+testfunction Diag_CheckTransitionTime(char tc[], char dtcText[], int maturation, double expectedS, double tolS, dword timeoutMs)
+{
+  dword  dtc;
+  long   status;
+  int    reached;
+  dword  waited;
+  double elapsedS;
+  char   kindTxt[16];
+  char   targetTxt[16];
+
+  if (maturation)
+  {
+    snprintf(kindTxt, elcount(kindTxt), "maturation");
+    snprintf(targetTxt, elcount(targetTxt), "Active");
+  }
+  else
+  {
+    snprintf(kindTxt, elcount(kindTxt), "dematuration");
+    snprintf(targetTxt, elcount(targetTxt), "Not active");
+  }
+
+  dtc = Diag_DtcFromString(dtcText);
+  if (dtc == DTC_INVALID)
+  {
+    testStepFail(tc, "Invalid DTC string '%s'", dtcText);
+    return;
+  }
+
+  reached = 0;
+  waited = 0;
+  while (!reached && waited <= timeoutMs)
+  {
+    Diag_ReadDtcByStatus(DTC_REQUEST_MASK);
+    if (!gDiagOk)
+    {
+      testStepFail(tc, "DTC %s: read DTC by status failed (NRC 0x%02X)", dtcText, gDiagNrc);
+      return;
+    }
+    status = Diag_DtcStatusOf(dtc);
+    elapsedS = (double)(timeNowNS() - gDiagTriggerNs) / 1000000000.0;
+
+    if (maturation)
+      reached = (Diag_DtcState(status) == DTC_ACTIVE);
+    else
+      reached = (Diag_DtcState(status) != DTC_ACTIVE);
+
+    if (!reached)
+    {
+      testWaitForTimeout(LIB_DIAG_POLL_MS);
+      waited += LIB_DIAG_POLL_MS;
+    }
+  }
+
+  if (!reached)
+    testStepFail(tc, "DTC %s: %s not reached within %d ms", dtcText, targetTxt, timeoutMs);
+  else if (Lib_AbsD(elapsedS - expectedS) <= tolS + LIB_EPS)
+    testStepPass(tc, "DTC %s %s time %.3f s (expected %.3f +/- %.3f)", dtcText, kindTxt, elapsedS, expectedS, tolS);
+  else
+    testStepFail(tc, "DTC %s %s time %.3f s, expected %.3f +/- %.3f", dtcText, kindTxt, elapsedS, expectedS, tolS);
+}

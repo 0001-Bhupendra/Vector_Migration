@@ -1,0 +1,260 @@
+/*@!Encoding:1252*/
+/*
+ * Test_Common.cin - building blocks shared by all test modules
+ * ----------------------------------------------------------------------------
+ * Replaces the dSPACE blocks:
+ *   Wait                         -> Tc_Wait
+ *   Wait_Param                   -> Tc_WaitParam
+ *   Proxy_write                  -> Prx_Write
+ *   BCM_NM_State_Change          -> Nm_SetState
+ *   container "BCM Sleep"         -> Nm_GoToSleep (hand-ported composite)
+ *   Switching_Online_Offline     -> Online_Switch
+ *   PreConditions / PostConditions common part -> Tc_ResetInputs
+ *
+ * This file holds the ONLY "on stopMeasurement" handler of the library set (CAPL
+ * does not allow two handlers of one event in a program). Test modules that include
+ * the libraries must not define their own; they can extend Tc_OnStop() below.
+ *
+ * Depends on: Lib_Config.cin, Sig_Core.cin, Hil_Core.cin, Bus_Fault.cin,
+ *             Diag_Core.cin, Capture.cin.
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+includes
+{
+}
+
+variables
+{
+  // Label of a harmless ECU value read through XCP to prove that XCP is connected.
+  // Set by the project; empty = Online_Switch fails for the XCP mode.
+  char gXcpProbeLabel[48] = "";
+}
+
+/* ---------------------------------------------------------------------------
+ * Cleanup
+ * ------------------------------------------------------------------------ */
+
+void Tc_OnStop()
+{
+  Cap_Shutdown();
+  Flt_RestoreAllSilent();
+}
+
+on stopMeasurement
+{
+  Tc_OnStop();
+}
+
+/* ---------------------------------------------------------------------------
+ * Waiting
+ * ------------------------------------------------------------------------ */
+
+// Wait (Time in seconds)
+testfunction Tc_Wait(char tc[], double seconds)
+{
+  TestStep(tc, "Wait %.3f s", seconds);
+  testWaitForTimeout((dword)(seconds * MS_PER_SECOND));
+}
+
+// Wait_Param: wait for the time held in an ECU parameter (read as a label).
+// msPerUnit converts the parameter value to ms (the project unit is ms, so the converter passes 1).
+testfunction Tc_WaitParam(char tc[], char paramLabel[], double msPerUnit)
+{
+  double v;
+
+  v = Sig_Read(paramLabel);
+  if (!gSigOk)
+  {
+    testStepFail(tc, "Wait_Param: %s has no source", paramLabel);
+    return;
+  }
+
+  TestStep(tc, "Wait_Param %s = %.3f -> %.0f ms", paramLabel, v, v * msPerUnit);
+  testWaitForTimeout((dword)(v * msPerUnit));
+}
+
+// Wait_Param with a value entered in parameters.csv (the parameter cannot be read from the ECU).
+testfunction Tc_WaitMs(char tc[], double ms)
+{
+  TestStep(tc, "Wait %.0f ms", ms);
+  testWaitForTimeout((dword)ms);
+}
+
+/* ---------------------------------------------------------------------------
+ * Pre / postconditions (common part)
+ * ------------------------------------------------------------------------ */
+
+// Prints which targets the signal table uses (SIM or REAL, VT / rest-bus / XCP) and which labels are
+// not bound. Called at the start of TC_00 of every generated test module.
+testfunction Tc_BindingReport(char tc[])
+{
+  TestStep(tc, "Signal binding report (details in the Write window)");
+  Gen_BindingSummary();
+}
+
+// Terminals off, all inserted faults removed, settle. The test adds its own
+// signal resets and Diag_ClearAllDtcs.
+testfunction Tc_ResetInputs(char tc[])
+{
+  TestStep(tc, "Reset inputs: terminals off, faults removed");
+  Hil_KeyOff(tc);
+  Flt_RestoreAll(tc);
+  testWaitForTimeout(LIB_RESET_SETTLE_MS);
+}
+
+/* ---------------------------------------------------------------------------
+ * Proxy parameter (Proxy_write)
+ * ------------------------------------------------------------------------ */
+
+// Writes a proxy parameter (e.g. Power_Unit, Power_Unit_Extended) as a label.
+testfunction Prx_Write(char tc[], char param[], double value)
+{
+  TestStep(tc, "Proxy parameter %s = %.0f", param, value);
+  Sig_Write(tc, param, value);
+}
+
+/* ---------------------------------------------------------------------------
+ * Network management (BCM_NM_State_Change)
+ * ------------------------------------------------------------------------ */
+
+// BCM_NM_State_Change (dSPACE library block, branches _Sleep_ / _WakeUp_), state =
+// NM_STATE_SLEEP / NM_STATE_WAKEUP.
+// The test does NOT write the NM command: NWM_NBC.SystemCommand is sent by the BCM. The block
+// puts the bench into the idle (Sleep) or running (WakeUp) condition and then CHECKS what the
+// BCM sends:
+//   Sleep : StopStart, speed, speed fail, T15, T15_RED, TS, EngineSts = 0. After 1 s a hazard
+//           light that is ON is switched off with the hazard button. After 45 s the BCM must
+//           send "go to sleep" (3).
+//   WakeUp: same, but T15_RED = TS = 1 and EngineSts = 1. The BCM must send "stay active" (2).
+// ParkingLightsCommand (written by dSPACE) does not exist on F244 and is left out.
+testfunction Nm_SetState(char tc[], int state)
+{
+  double hz;
+
+  Sig_Write(tc, LBL_NM_STOPSTART, 0);
+  Sig_Write(tc, LBL_NM_SPEED, 0);
+  Sig_Write(tc, LBL_NM_SPEED_FAIL, 0);
+
+  if (state == NM_STATE_SLEEP)
+  {
+    Hil_SetTerminals(tc, 0, 0, 0);
+    Sig_Write(tc, LBL_NM_ENGINE, 0);
+    Tc_Wait(tc, 1);
+
+    hz = Sig_Read(LBL_HAZARD_STS);
+    if (gSigOk && hz >= LIB_HAZARD_ON - LIB_EPS)
+    {
+      TestStep(tc, "Hazard lights are ON: press the hazard button to switch them off");
+      Sig_Write(tc, LBL_HAZARD_BTN, 0);
+      testWaitForTimeout(LIB_NM_HAZARD_PRESS_MS);
+      Sig_Write(tc, LBL_HAZARD_BTN, 1);
+      testWaitForTimeout(LIB_NM_HAZARD_PRESS_MS);
+      Sig_Write(tc, LBL_HAZARD_BTN, 0);
+    }
+
+    TestStep(tc, "Wait %d ms for the BCM to request sleep", LIB_NM_SLEEP_WAIT_MS);
+    testWaitForTimeout(LIB_NM_SLEEP_WAIT_MS);
+    Sig_CheckEq(tc, LBL_NM_SYSCMD, NM_CMD_GO_TO_SLEEP, 0);
+  }
+  else if (state == NM_STATE_WAKEUP)
+  {
+    Hil_SetTerminals(tc, 0, 1, 1);
+    Sig_Write(tc, LBL_NM_ENGINE, 1);
+    testWaitForTimeout(LIB_NM_WAKE_WAIT_MS);
+    Sig_CheckEq(tc, LBL_NM_SYSCMD, NM_CMD_STAY_ACTIVE, 0);
+  }
+  else
+  {
+    testStepFail(tc, "Nm_SetState: unknown state %d", state);
+  }
+}
+
+// The "BCM Sleep" container of the dSPACE sequences (e.g. TSH5353), ported by hand:
+//   key STOP, NM Sleep, wait 120 s, read SystemCommand up to 3 times (60 s apart),
+//   switch all rest buses off, wait 300 s, check that the glovebox light load is 0
+//   (BCM asleep), switch the rest buses on again.
+// dSPACE also sets "Online[Only Platform]" here; a CAPL test cannot go offline, the
+// switched-off rest buses give the same silent bus.
+// Differences to the dSPACE container: the verdict FAILS if sleep is not requested or not
+// reached (dSPACE only printed a message and, for "not reached", stopped the execution).
+testfunction Nm_GoToSleep(char tc[])
+{
+  int    i;
+  int    requested;
+  double v;
+
+  Hil_SetKeyState(tc, KEYSTS_STOP);
+  Nm_SetState(tc, NM_STATE_SLEEP);
+  Tc_Wait(tc, LIB_SLEEP_PREWAIT_MS / 1000.0);
+
+  requested = 0;
+  for (i = 0; i < LIB_SLEEP_POLL_COUNT && !requested; i++)
+  {
+    v = Sig_Read(LBL_NM_SYSCMD);
+    if (gSigOk && Lib_AbsD(v - NM_CMD_GO_TO_SLEEP) <= LIB_EPS)
+    {
+      requested = 1;
+    }
+    else
+    {
+      TestStep(tc, "SystemCommand is not 3 yet (read %d of %d), wait %d ms", i + 1, LIB_SLEEP_POLL_COUNT, LIB_SLEEP_POLL_MS);
+      testWaitForTimeout(LIB_SLEEP_POLL_MS);
+    }
+  }
+
+  if (!requested)
+  {
+    testStepFail(tc, "BCM sleep is not initiated: SystemCommand is not 3 after %d reads", LIB_SLEEP_POLL_COUNT);
+    return;
+  }
+  testStepPass(tc, "SystemCommand = 3: sleep initiated");
+
+  Flt_Inject(tc, "BHCAN", FLT_BUS);
+  Flt_Inject(tc, "BODYCAN", FLT_BUS);
+  Flt_Inject(tc, "ACCESSCAN", FLT_BUS);
+  Tc_Wait(tc, LIB_SLEEP_SETTLE_MS / 1000.0);
+
+  v = Sig_Read(LBL_GLOVEBOX_LOAD);
+  if (!gSigOk)
+    testStepFail(tc, "Sleep check: %s has no source", LBL_GLOVEBOX_LOAD);
+  else if (Lib_AbsD(v) <= LIB_LOAD_OFF_TOL)
+    testStepPass(tc, "BCM is in sleep (glovebox light load %.3f)", v);
+  else
+    testStepFail(tc, "BCM sleep not achieved (glovebox light load %.3f, limit %.3f)", v, LIB_LOAD_OFF_TOL);
+
+  Flt_Restore(tc, "BHCAN", FLT_BUS);
+  Flt_Restore(tc, "BODYCAN", FLT_BUS);
+  Flt_Restore(tc, "ACCESSCAN", FLT_BUS);
+}
+
+/* ---------------------------------------------------------------------------
+ * Online / offline (Switching_Online_Offline)
+ * ------------------------------------------------------------------------ */
+
+// A CAPL test module only runs while the measurement is online, so ONLINE_PLATFORM_ONLY
+// has nothing to switch. ONLINE_PLATFORM_XCP_DIAG verifies that XCP and diagnostics
+// are reachable (connect XCP in the CANoe XCP device configuration, "connect on start").
+testfunction Online_Switch(char tc[], int mode)
+{
+  double v;
+
+  if (mode == ONLINE_PLATFORM_ONLY)
+  {
+    testStepPass(tc, "Online (platform only): measurement is running");
+    return;
+  }
+
+  Diag_Ping(tc);
+
+  if (strlen(gXcpProbeLabel) == 0)
+  {
+    testStepFail(tc, "Online_Switch: gXcpProbeLabel is not configured, XCP connection cannot be verified");
+    return;
+  }
+  v = Sig_Read(gXcpProbeLabel);
+  if (gSigOk)
+    testStepPass(tc, "XCP reachable (%s = %.3f)", gXcpProbeLabel, v);
+  else
+    testStepFail(tc, "XCP not reachable (%s has no value)", gXcpProbeLabel);
+}

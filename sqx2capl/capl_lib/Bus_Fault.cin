@@ -1,0 +1,168 @@
+/*@!Encoding:1252*/
+/*
+ * Bus_Fault.cin - rest-bus fault insertion (message, CRC, counter, bus)
+ * ----------------------------------------------------------------------------
+ * Replaces the dSPACE rest-bus control labels:
+ *   si_sys_<MSG>_Enable                  message transmission  (1 = send, 0 = stop)
+ *   si_sys_<MSG>_crc                     CRC handling          (1 = valid, 0 = fault)
+ *   si_sys_<MSG>_MsgCounter_tmpsteplen   counter increment     (1 = counting, 0 = frozen)
+ *   si_sys_Global_<BUS>_Enable           whole bus transmission(1 = send, 0 = stop)
+ *
+ * The library only writes these labels through Sig_Core. Each label is a rest-bus CONTROL
+ * system variable (bindings.csv, kind CTL; default Ctl::<label>, 1 = normal, 0 = fault). The
+ * library does not act on the bus itself: the rest-bus simulation of the CANoe configuration must
+ * react to these variables (or bind real_target to the variables your RBS already offers).
+ * A control variable nobody reads injects NOTHING, and the DTC check of the test then fails.
+ *
+ * Every injected fault is registered; Flt_RestoreAll() restores all of them and
+ * must be called in the postconditions and on stopMeasurement (Test_Common.cin).
+ *
+ * Depends on: Lib_Config.cin, Sig_Core.cin.
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+includes
+{
+}
+
+variables
+{
+  const int FLT_TX      = 1;    // message transmission
+  const int FLT_CRC     = 2;    // CRC
+  const int FLT_COUNTER = 3;    // message counter
+  const int FLT_BUS     = 4;    // whole bus (name = bus, e.g. "BHCAN")
+
+  char gFltPrefix[8] = "si_sys_";
+
+  // Registry of active faults (size = FLT_MAX_ACTIVE)
+  char gFltLabel[16][64];
+  int  gFltCount = 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Internal
+ * ------------------------------------------------------------------------ */
+
+// Build the control label. Returns 0 for an unknown kind.
+int _Flt_BuildLabel(char out[], char name[], int kind)
+{
+  switch (kind)
+  {
+    case 1:  snprintf(out, elcount(out), "%s%s_Enable", gFltPrefix, name);                  return 1;  // FLT_TX
+    case 2:  snprintf(out, elcount(out), "%s%s_crc", gFltPrefix, name);                     return 1;  // FLT_CRC
+    case 3:  snprintf(out, elcount(out), "%s%s_MsgCounter_tmpsteplen", gFltPrefix, name);   return 1;  // FLT_COUNTER
+    case 4:  snprintf(out, elcount(out), "%sGlobal_%s_Enable", gFltPrefix, name);           return 1;  // FLT_BUS
+    default: return 0;
+  }
+}
+
+int _Flt_IndexOf(char label[])
+{
+  int i;
+
+  for (i = 0; i < gFltCount; i++)
+  {
+    if (strcmp(gFltLabel[i], label) == 0) return i;
+  }
+  return -1;
+}
+
+void _Flt_Register(char label[])
+{
+  if (_Flt_IndexOf(label) >= 0) return;
+  if (gFltCount >= FLT_MAX_ACTIVE) return;
+  snprintf(gFltLabel[gFltCount], elcount(gFltLabel[gFltCount]), "%s", label);
+  gFltCount++;
+}
+
+void _Flt_Unregister(char label[])
+{
+  int i;
+  int idx;
+
+  idx = _Flt_IndexOf(label);
+  if (idx < 0) return;
+  for (i = idx; i < gFltCount - 1; i++)
+  {
+    snprintf(gFltLabel[i], elcount(gFltLabel[i]), "%s", gFltLabel[i + 1]);
+  }
+  gFltCount--;
+}
+
+/* ---------------------------------------------------------------------------
+ * Public test functions
+ * ------------------------------------------------------------------------ */
+
+// Insert a fault: kind = FLT_TX / FLT_CRC / FLT_COUNTER / FLT_BUS.
+// name = message name (e.g. "NFR_SPEED") or, for FLT_BUS, the bus (e.g. "BHCAN").
+testfunction Flt_Inject(char tc[], char name[], int kind)
+{
+  char label[64];
+
+  if (!_Flt_BuildLabel(label, name, kind))
+  {
+    testStepFail(tc, "Flt_Inject %s: unknown fault kind %d", name, kind);
+    return;
+  }
+  if (gFltCount >= FLT_MAX_ACTIVE && _Flt_IndexOf(label) < 0)
+  {
+    testStepFail(tc, "Flt_Inject %s: fault registry full (%d)", label, FLT_MAX_ACTIVE);
+    return;
+  }
+
+  TestStep(tc, "Fault ON: %s", label);
+  Sig_Write(tc, label, FLT_VALUE_FAULT);
+  _Flt_Register(label);
+}
+
+// Remove one fault.
+testfunction Flt_Restore(char tc[], char name[], int kind)
+{
+  char label[64];
+
+  if (!_Flt_BuildLabel(label, name, kind))
+  {
+    testStepFail(tc, "Flt_Restore %s: unknown fault kind %d", name, kind);
+    return;
+  }
+
+  TestStep(tc, "Fault OFF: %s", label);
+  Sig_Write(tc, label, FLT_VALUE_NORMAL);
+  _Flt_Unregister(label);
+}
+
+// Message and its CRC and counter back to normal (the three labels of a message).
+testfunction Flt_RestoreMessage(char tc[], char name[])
+{
+  Flt_Restore(tc, name, FLT_TX);
+  Flt_Restore(tc, name, FLT_CRC);
+  Flt_Restore(tc, name, FLT_COUNTER);
+}
+
+// Remove every fault that was inserted through Flt_Inject.
+testfunction Flt_RestoreAll(char tc[])
+{
+  char label[64];
+
+  while (gFltCount > 0)
+  {
+    snprintf(label, elcount(label), "%s", gFltLabel[gFltCount - 1]);
+    TestStep(tc, "Fault OFF: %s", label);
+    Sig_Write(tc, label, FLT_VALUE_NORMAL);
+    gFltCount--;
+  }
+}
+
+// Non-test variant for on stopMeasurement (no verdict, no waits). The labels are
+// written through the signal table directly.
+void Flt_RestoreAllSilent()
+{
+  int id;
+
+  while (gFltCount > 0)
+  {
+    id = Sig_Find(gFltLabel[gFltCount - 1]);
+    if (id >= 0 && Gen_SigAvailable(id)) Gen_SigWrite(id, FLT_VALUE_NORMAL);
+    gFltCount--;
+  }
+}

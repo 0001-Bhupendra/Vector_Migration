@@ -1,0 +1,56 @@
+/*@!Encoding:1252*/
+/*
+ * Hil_Core.cin - HIL I/O (terminals, key state)
+ * ----------------------------------------------------------------------------
+ * There is NO direct VT access here. Every HIL channel is a label of the generated signal table
+ * (Gen_Signals.cin) whose system variable comes from bindings.csv:
+ *   SIM  mode: plain system variable HIL::<channel>, settable in a panel (no hardware needed)
+ *   REAL mode: the VT System channel you entered in the column real_target
+ * So when the VT card is available only bindings.csv changes (and binding_mode HIL = REAL).
+ *
+ * Replaces dSPACE blocks: RT_WriteVariable on si_sys_TcSen_bTerm* (terminals),
+ * sys_F040_KeySts (key state).
+ *
+ * Depends on: Lib_Config.cin, Sig_Core.cin.
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+includes
+{
+}
+
+variables
+{
+  // sys_F040_KeySts block values (source: "STOP(1)"). Other key states are not
+  // mapped because the source sequences use only STOP.
+  const int KEYSTS_STOP = 1;
+}
+
+/* ---------------------------------------------------------------------------
+ * Terminals (KL15, KL15_RED, KLS)
+ * ------------------------------------------------------------------------ */
+
+testfunction Hil_SetTerminals(char tc[], int kl15, int kl15Red, int klS)
+{
+  Sig_Write(tc, LBL_TERM15_1, kl15);
+  Sig_Write(tc, LBL_TERM15_2, kl15Red);
+  Sig_Write(tc, LBL_TERM_S,   klS);
+}
+
+testfunction Hil_KeyOff(char tc[])
+{
+  Hil_SetTerminals(tc, 0, 0, 0);
+}
+
+// sys_F040_KeySts. Only STOP is mapped; any other value fails.
+testfunction Hil_SetKeyState(char tc[], int keySts)
+{
+  if (keySts == KEYSTS_STOP)
+  {
+    Hil_KeyOff(tc);
+  }
+  else
+  {
+    testStepFail(tc, "Hil_SetKeyState: key state %d is not mapped to terminals", keySts);
+  }
+}

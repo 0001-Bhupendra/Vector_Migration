@@ -1,0 +1,104 @@
+/*@!Encoding:1252*/
+/*
+ * Lib_Config.cin - constants shared by all libraries
+ * ----------------------------------------------------------------------------
+ * Project independent. Project specific values (signal tables, VT channel names)
+ * live in the generated files, not here.
+ *
+ * NOT COMPILED. Verify on first compile in CANoe 20.
+ */
+
+variables
+{
+  // ---- Edges ----------------------------------------------------------------
+  const int    EDGE_RISING         = 1;
+  const int    EDGE_FALLING        = 2;
+
+  // ---- DTC states (as used by Check_DTC_Status) -----------------------------
+  const int    DTC_NOT_ACTIVE      = 0;
+  const int    DTC_ACTIVE          = 1;
+  const int    DTC_PASSIVE         = 2;
+
+  // ---- UDS (ISO 14229) --------------------------------------------------------
+  const byte   UDS_SID_CLEAR_DTC       = 0x14;
+  const byte   UDS_SID_READ_DTC        = 0x19;
+  const byte   UDS_SUBF_DTC_BY_STATUS  = 0x02;
+  const byte   UDS_RSP_NEGATIVE        = 0x7F;
+  const byte   UDS_RSP_CLEAR_DTC       = 0x54;
+  const byte   UDS_RSP_READ_DTC        = 0x59;
+  const byte   UDS_RSP_SESSION         = 0x50;
+
+  const byte   DTC_STATUS_MASK_ALL     = 0xFF;   // used where ANY stored DTC counts
+  const dword  DTC_INVALID             = 0xFFFFFFFF;
+
+  // DTC encoding taken over from dSPACE (library block Check_DTC_Status, F175_DTC_Config.py):
+  //   request  19 02 2F, the DTC is a 3 byte code ("0xDA2292"), a DTC that is not in the answer is Not_Active
+  //   Active   = status byte exactly 0x2F       Passive = status byte exactly 0x2E
+  //   any other status byte is reported as "Other" and fails an Active / Passive / Not_Active check
+  const byte   DTC_REQUEST_MASK        = 0x2F;
+  const byte   DTC_STATUS_DS_ACTIVE    = 0x2F;
+  const byte   DTC_STATUS_DS_PASSIVE   = 0x2E;
+  const int    DTC_OTHER               = 3;
+
+  // ---- Timing -----------------------------------------------------------------
+  const int    LIB_SAMPLE_MS           = 10;     // capture sample period
+  const dword  LIB_DIAG_TIMEOUT_MS     = 5000;   // wait for a diagnostic response
+  const dword  LIB_DIAG_POLL_MS        = 200;    // DTC polling period for time measurements
+  const dword  LIB_WAIT_POLL_MS        = 50;     // polling period of Sig_WaitEq
+  const dword  LIB_RESET_SETTLE_MS     = 1000;   // settle time after Tc_ResetInputs
+  const dword  MS_PER_SECOND           = 1000;
+  const double LIB_EPS                 = 0.0005; // compare tolerance for physical values
+
+  // ---- Capture buffer sizes ---------------------------------------------------
+  // CAPL array dimensions must be literals: gCapVal[16][3000] in Capture.cin must match.
+  const int    CAP_MAX_TRACKERS        = 16;     // largest VariablesToCapture list in the sources: 16
+  const int    CAP_MAX_SAMPLES         = 3000;   // 30 s at LIB_SAMPLE_MS = 10
+
+  // ---- Fault registry sizes (Bus_Fault.cin: gFltMsg[16][40]) ---------------------
+  const int    FLT_MAX_ACTIVE          = 16;
+
+  // ---- Network management ---------------------------------------------------------
+  const int    NM_STATE_SLEEP          = 1;
+  const int    NM_STATE_WAKEUP         = 2;
+
+  // NWM_NBC.SystemCommand is sent BY THE BCM (the test only reads it). Values from the BH DBC:
+  const int    NM_CMD_WAKE_UP          = 0;   // WU_wake_up_request
+  const int    NM_CMD_STAY_ACTIVE      = 2;   // SA_system_Stay_Active_req
+  const int    NM_CMD_GO_TO_SLEEP      = 3;   // S_system_go_to_Sleep_req
+
+  // Nm_SetState / Nm_GoToSleep timing, taken from the dSPACE library BCM_NM_State_Change
+  // and the BCM Sleep container of TSH5353.
+  const dword  LIB_NM_HAZARD_PRESS_MS  = 500;    // ASSUMED: button press time, the dSPACE Sleep blocks carry no value here
+  const dword  LIB_NM_SLEEP_WAIT_MS    = 45000;  // Wait2 in BCM_NM_State_Change (Sleep)
+  const dword  LIB_NM_WAKE_WAIT_MS     = 2000;   // ASSUMED: dSPACE reads right after the writes, bus needs a moment
+  const dword  LIB_SLEEP_PREWAIT_MS    = 120000; // Wait in the BCM Sleep container
+  const dword  LIB_SLEEP_POLL_MS       = 60000;  // For loop in the container: Wait between the SystemCommand reads
+  const int    LIB_SLEEP_POLL_COUNT    = 3;      // For loop: Start 1, Stop 3
+  const dword  LIB_SLEEP_SETTLE_MS     = 300000; // Wait after the buses are switched off
+  const int    LIB_HAZARD_ON           = 1;      // F244 VEHSTAT_V2.HazardLightSts: 0 OFF, 1 ON (F175 used 3)
+  const double LIB_LOAD_OFF_TOL        = 0.05;   // ASSUMED: glovebox light load below this counts as 0
+
+  // ---- Online switching ---------------------------------------------------------------
+  const int    ONLINE_PLATFORM_ONLY    = 0;
+  const int    ONLINE_PLATFORM_XCP_DIAG = 1;
+
+  // ---- dSPACE label conventions (labels are resolved by the generated table) ---------
+  char         LBL_TERM15_1[32]        = "si_sys_TcSen_bTerm15_1";   // A44 I_S_T15
+  char         LBL_TERM15_2[32]        = "si_sys_TcSen_bTerm15_2";   // A47 I_S_T15_RED
+  char         LBL_TERM_S[32]          = "si_sys_TcSen_bTermS";      // A54 I_S_TS
+  char         LBL_NM_SYSCMD[48]       = "so_sys_NWM_NBC_SystemCommand";   // BH 0x700, read only
+  char         LBL_HAZARD_STS[48]      = "so_sys_F051_HazardLightSts";     // BODY VEHSTAT_V2 0x520
+  char         LBL_HAZARD_BTN[48]      = "si_sys_HW_Hazard_Command";       // VT C42 I_S_HAZ
+  char         LBL_GLOVEBOX_LOAD[48]   = "so_sys_F008_SBMT_GloveBox";      // VT C62, load of the glovebox light
+  // Labels the NM idle state sets to 0 (dSPACE BCM_NM_State_Change). ParkingLightsCommand is
+  // not on F244 and left out.
+  char         LBL_NM_STOPSTART[48]    = "si_sys_NCM_StopStartSts";
+  char         LBL_NM_ENGINE[48]       = "si_sys_NCM_EngineSts";
+  char         LBL_NM_SPEED[48]        = "si_sys_NFR_NFR_Speed_FA";
+  char         LBL_NM_SPEED_FAIL[48]   = "si_sys_NFR_NFR_Speed_FA_FailSts";
+
+  // Rest-bus control label pattern: si_sys_<MSG>_Enable / _crc / _MsgCounter_tmpsteplen
+  // and si_sys_Global_<BUS>_Enable. 1 = normal behaviour, 0 = fault.
+  const int    FLT_VALUE_NORMAL        = 1;
+  const int    FLT_VALUE_FAULT         = 0;
+}

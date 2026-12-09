@@ -1,0 +1,27 @@
+/*@!Encoding:1252*/
+/*
+ * Lib_All.cin - include the whole library set
+ * ----------------------------------------------------------------------------
+ * A test module includes only this file:
+ *
+ *   includes
+ *   {
+ *     #include "../lib/Lib_All.cin"
+ *   }
+ *
+ * Order matters (a CAPL function must be defined before it is used):
+ *   Lib_Config <- Gen_Signals (generated, uses only Lib_Config) <- Sig_Core <-
+ *   Hil_Core, Bus_Fault, Diag_Core, Capture <- Test_Common.
+ */
+
+includes
+{
+  #include "Lib_Config.cin"
+  #include "../generated/Gen_Signals.cin"
+  #include "Sig_Core.cin"
+  #include "Hil_Core.cin"
+  #include "Bus_Fault.cin"
+  #include "Diag_Core.cin"
+  #include "Capture.cin"
+  #include "Test_Common.cin"
+}

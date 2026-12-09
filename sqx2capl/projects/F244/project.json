@@ -1,0 +1,72 @@
+{
+  "name": "F244",
+  "title": "F244 BCM (BH / Body / Access CAN)",
+  "binding_mode": {
+    "HIL": "SIM",
+    "CTL": "SIM",
+    "XCP": "SIM"
+  },
+  "sources": {
+    "signal_mapping": "../../../Project_Library_F175/Project_Library_F175/Project_Library_F175/dspace HiL Mapping file/Signal_Mapping.py",
+    "dtc_config": "../../../Project_Library_F175/Project_Library_F175/Project_Library_F175/dspace HiL Mapping file/F175_DTC_Config.py",
+    "db_dir": "../../../Project_Library_F175",
+    "workbook": "../../../hil_io/BCM_Pin_Master_v2.xlsx"
+  },
+  "profile": {
+    "resolve_set": "F244",
+    "proxy": [
+      "Power_Unit",
+      "Power_Unit_Extended"
+    ],
+    "db_names": {
+      "BH": "F244_BH",
+      "BODY": "F244_BODY",
+      "ACCESS": "F244_ACCESS"
+    },
+    "lin_tokens": {
+      "LIN11_BUS": 4
+    },
+    "unavailable": {
+      "so_sys_F040_KeySts_C1CAN": "F244: no C1 CAN, use so_sys_F040_KeySts_BODYCAN",
+      "so_sys_F040_KeySts_C2CAN": "F244: no C2 CAN, use so_sys_F040_KeySts_ACCESSCAN",
+      "si_sys_C1CAN_BRAKE_FE3_Enable": "F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_Enable",
+      "si_sys_C1CAN_BRAKE_FE3_crc": "F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_crc",
+      "si_sys_C1CAN_BRAKE_FE3_MsgCounter_tmpsteplen": "F244: C1CAN BRAKE_FE3 is NFR_SPEED on Body, use si_sys_NFR_SPEED_MsgCounter_tmpsteplen"
+    },
+    "aliases": {
+      "so_sys_F040_KeySts_BODYCAN": [
+        "C1_CAN",
+        "STATUS_B_CAN",
+        "KeySts",
+        "RX"
+      ],
+      "so_sys_F040_KeySts_ACCESSCAN": [
+        "C2_CAN",
+        "STATUS_B_CAN",
+        "KeySts",
+        "RX"
+      ],
+      "so_sys_F051_HazardLightSts": [
+        "C1_CAN",
+        "VEHSTAT_V2",
+        "HazardLightSts",
+        "RX"
+      ]
+    },
+    "library_labels": [
+      "so_sys_NWM_NBC_SystemCommand",
+      "so_sys_F051_HazardLightSts",
+      "si_sys_HW_Hazard_Command",
+      "so_sys_F008_SBMT_GloveBox",
+      "si_sys_Global_BHCAN_Enable",
+      "si_sys_Global_BODYCAN_Enable",
+      "si_sys_Global_ACCESSCAN_Enable"
+    ],
+    "xcp": {
+      "sys_F506_EngineSts": "MCore_VF506_EngineSts",
+      "sys_F506_StopStartSts": "MCore_VF506_StopStartSts",
+      "sys_Tc_DeKeySwitchSts": "MCore_DeKeySwitchSts",
+      "sys_F247_ParkLightCmd": "MCore_DeParkLightCmd"
+    }
+  }
+}
