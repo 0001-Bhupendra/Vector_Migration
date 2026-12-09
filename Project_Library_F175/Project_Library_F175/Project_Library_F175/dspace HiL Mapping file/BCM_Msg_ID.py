@@ -1,0 +1,152 @@
+BCM_Msg_ID = {
+#Msg Name : Msg ID
+#Tx msg
+#BHCAN
+"AIRBAG1_BHCAN"                  : "257",
+"EOL_CONFIGURATION_V4_BHCAN"   : "6C0",
+"EXTERNAL_LIGHTS_BHCAN"          : "180",
+"MJC_STATUS_BHCAN"                : "2FC",
+"LIN_MIRROR_FEEDBACK_BHCAN"      : "5FD",
+"NBCtoEL_BHCAN"                  : "3CF",
+"NWM_NBC_BHCAN"                  : "700",
+"REAR_SIDE_STS_BHCAN"            : "559",
+"RFHUB1_BODYCAN"                : "167",
+"SETUP_NBC_BHCAN"                : "5B1",
+"STATUS_B_CAN2_BHCAN"         : "5E0",
+"STATUS_B_NAS_BHCAN"             : "2AC",
+"STATUS_B_NCA_NCR_BHCAN"         : "28B",
+"STATUS_B_NCM_BHCAN"             : "281",
+"STATUS_B_NCM2_BHCAN"            : "2A1",
+"STATUS_DOORS_BHCAN"             : "521",
+"STATUS_NBC_BHCAN"               : "380",
+"STATUS_NBC_2_BHCAN"             : "3C0",
+"STATUS_NBC_3_BHCAN"             : "3C1",
+"STATUS_NPG_BHCAN"               : "388",
+"STATUS_NPP_BHCAN"               : "3D1",
+"STATUS_RLFSoSe_BHCAN"           : "3E0",
+"VEHICLE_SPEED_E_ODOMETER_BHCAN" : "2A0",
+
+
+#C1CAN
+"EOL_CONFIGURATION_V4_BODYCAN"  : "6C0",
+"LCU_COMMAND_BODYCAN"           : "3FF",
+"NPE_DEBUG_1_BODYCAN"           : "4FA",
+"NPE_DEBUG_2_BODYCAN"           : "4FB",
+"NPE_DEBUG_3_BODYCAN"           : "4FC",
+"RFHUB1_BODYCAN"                : "167",
+"RFHUB2_BODYCAN"                : "5A5",
+"STATUS_B_CAN_BODYCAN"          : "560",
+"STATUS_B_CAN2_BODYCAN"         : "5E0",
+"STATUS_B_CAN3_BODYCAN"         : "580",
+"STATUS_DOORS_BODYCAN"          : "521",  
+"VEHSTAT_V2_BODYCAN"            : "520",
+
+
+#C2CAN
+
+"GEAR_INFO_ACCESSCAN" : "2F9",
+"HMI_INFO_ACCESSCAN" : "40B",
+"HVB_HMI_STS_ACCESSCAN" : "5CD",
+"NFR_INFO_ACCESSCAN" : "276",
+"NFR_SPEED_ACCESSCAN" : "20C",
+"TRS_DATA_ACCESSCAN" : "0AF",
+"NQS_INFO_C_ACCESSCAN" : "7A3",
+"PWT_STATUS_1_ACCESSCAN" : "4F3",
+"PWT_STATUS_2_ACCESSCAN" : "5A1",
+"NIT_VEHICLE_SETUP_ACCESSCAN" : "6E7",
+"NIT_VEHICLE_SETUP_3_ACCESSCAN" : "6BE",
+"STATUS_DOORS_ACCESSCAN" : "521",
+"STATUS_C_NFR_ACCESSCAN" : "566",
+"STATUS_C_NCA_NCR_ACCESSCAN" : "56B",
+"STATUS_C_NCM_ACCESSCAN" : "561",
+"STATUS_B_CAN2_ACCESSCAN" : "5E0",
+"STATUS_B_CAN_ACCESSCAN" : "560",
+"RWS_FEEDBACK_ACCESSCAN" : "13E",
+"NVO_INFO_ACCESSCAN" : "3D4",
+"NFR_RWS_TARGET_ACCESSCAN" : "246",
+"NFR_HMI_ACCESSCAN" : "506",
+"NBC_TO_C2_2_ACCESSCAN" : "4F8",
+"NBC_TO_C2_ACCESSCAN" : "4F9",
+"MOT2_V2_ACCESSCAN" : "3A1",
+"MOT1_ACCESSCAN" : "361",
+"LWS_STEERING_ANGLE_SENSOR_ACCESSCAN" : "0CC",
+"LCU_COMMAND_ACCESSCAN" : "3FF",
+"EOL_CONFIGURATION_V4_ACCESSCAN" : "6C0",
+"DVS_STATUS_ACCESSCAN" : "523",
+"C1_ASR0_ACCESSCAN" : "046",
+"BRAKE_FE3_ACCESSCAN" : "146",
+"BMS_LVB1_ACCESSCAN" : "4BE",
+"ASR_PEDAL_PRESS_ACCESSCAN" : "526",
+"ASR3_ACCESSCAN" : "186",
+"AIRBAG1_ACCESSCAN" : "257",
+"TIME_E_DATE_ACCESSCAN" : "6A0",
+"TRIP_A_E_B_ACCESSCAN" : "603",
+"VCU_CHRG_RQT_ACCESSCAN" : "28E",
+"xEV_STS_HMI_ACCESSCAN" : "5C9",
+
+
+#LIN
+
+"Err_LH_Exmi_Sts_LIN1" : "F",
+"Err_Warn_LH_Exmi_LIN1" : "30",
+"Fdbk_Pos_Exmi_LH_LIN1" : "11",
+"NBCToWLMCommand_LIN1" : "18", # Msg on bus when proxi AntipinchSystem is 1
+"NBC_CNTRL_EXMI_LIN_LIN1" : "2F",
+"NBC_MEM_POS_EXMI_LIN1" : "2D",
+"WLMLToNBCFeedback_LIN1" : "19", # Msg on bus when proxi AntipinchSystem is 1
+
+"NBCtoCeiling_LIN3" : "12",
+"CeilingtoNBC_LIN3" : "13",
+"ALMtoNBC_LIN3" : "14", #removed
+"CeilingToNBC_Info_LIN3" : "14",
+"NBCtoLCC_Commands_Mng_LIN3" : "15",
+"RRCeilingtoNBC_LIN3" : "16",
+"RLCeilingtoNBC_LIN3" : "17",
+
+"Status_BCM_LIN2":"03",
+"Command_ASU_LIN2":"00",
+"Heart_Beat_ASU_LIN2":"02",
+"Status_ASU_LIN2":"12",
+"Heart_Beat_Feedback_ASU_LIN2":"11",
+
+"Err_RH_Exmi_Sts_LIN4" : "E",
+"Err_Warn_RH_Exmi_LIN_LIN4" : "31",
+"Fdbk_Pos_Exmi_RH_LIN4" : "10",
+"NBCToWLMCommand_LIN4" : "18",
+"NBC_CNTRL_EXMI_LIN_LIN4" : "2F",
+"NBC_MEM_POS_EXMI_LIN_LIN4" : "2D",
+"WLMRToNBCFeedback_LIN4" : "20",
+
+"NBCToEL_RH_Commands_LIN4" : "4",
+##"WLMRToNBCFeedback_LIN4" : "4",
+"ElatchRH_Status_LIN4" : "6",
+
+"NBCToEL_LV_Commands_LIN5" : "8",
+"NBCToWLMCommand_LIN5" : "12",
+"EL_LV_Status_LIN5" : "0A",
+"NBCToWMRCommand_LIN5" : "12",
+"WMRLToNBCFeedback_LIN5" : "14",
+
+"NBCToREL_RV_Commands_LIN6" : "09",
+"EL_RV_Status_LIN6" : "0B",
+"NBCToWMRCommand_LIN6" : "13",
+"WMRRToNBCFeedback_LIN6" : "15",
+"NBCtoNCF_LIN6" : "39",
+"NCFtoNBC_LIN6" : "3A",
+
+"NBCToNVDCommand_LIN7" : "0",
+"NVD_Status_LIN7" : "1",
+"NBCToMJC_Command_LIN7" :"2",
+"MJC_Status_LIN7" : "3",
+
+"ComToRLS_LIN8" : "26",
+"FSdata_LIN8" : "23",
+"NBCToWSM_LIN8" : "28",
+"RLSCfgData_LIN8" : "1D",
+"RLSData_LIN8" : "29",
+"SoSe_LIN8" : "32",
+"WSM_STATUS_LIN8" : "33",
+"WSM_STATUS_2_LIN8" : "34",
+
+
+}

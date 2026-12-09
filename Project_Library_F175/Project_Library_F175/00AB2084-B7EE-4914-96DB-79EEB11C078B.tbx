@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TemplateBlock xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  SchemaVersion="1.9"><Block xsi:type = "MainLibrary.Serial" Name="u'ClearDTCs_and_Check_for_NoErrors'" Author="u'rke6kor'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1497277477.563" ModifyTime="1599662910.919" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{00AB2084-B7EE-4914-96DB-79EEB11C078B}'" EnableMode="True" CollapsedState="True" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects></DataObjects>
+<SubSystems><Block xsi:type = "MainLibrary.Serial" Name="u'_impl'" Author="u'rke6kor'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1499323806.714" ModifyTime="1599662910.919" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{81C89E24-34AE-445B-B049-30FF0CC2B2F9}'" EnableMode="True" CollapsedState="False" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects></DataObjects>
+<SubSystems><Block xsi:type = "Standard.LibraryLinkBlock" Name="u'Diag_ClearAllDTCs'" Author="u'rke6kor'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1497277852.285" ModifyTime="1599662910.919" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{A420AEC8-814A-471A-9926-53A690266E38}'" EnableMode="True" CollapsedState="True" CustomLibraryLink="u'BCM Common Library.Diag_ClearAllDTCs'" IsDynamicLink="True" ConstructorType= "tam_librarylinks.LibraryLinkBlock" ><SubSystems></SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+<InheritedDataObjects></InheritedDataObjects>
+</Block>
+<Block xsi:type = "Standard.LibraryLinkBlock" Name="u'Diag_ReadDTCs'" Author="u'rke6kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1497277858.107" ModifyTime="1599662910.919" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{54D29787-2F6E-4F93-9425-579418D02126}'" EnableMode="True" CollapsedState="True" CustomLibraryLink="u'BCM Common Library.Diag_ReadDTCs'" IsDynamicLink="True" ConstructorType= "tam_librarylinks.LibraryLinkBlock" ><SubSystems></SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+<InheritedDataObjects><DOB xsi:type = "MainLibrary.Dictionary"  Name="u'DTCs'" Author="u''" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1494927971.759" ModifyTime="1599662910.919" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="False" CommandForEdit="u'pass'" ValuesOnly="False" Value="{}" Values="[]" ConstructorType = "tam_mainlibrary.DSDictionary"></DOB>
+</InheritedDataObjects>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</TemplateBlock>

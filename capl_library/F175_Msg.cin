@@ -1,0 +1,121 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Msg.cin - bus message timing / presence tests
+ * ----------------------------------------------------------------------------
+ * Replacement for Cyclic_Message_Test and Msg_Evaluation(_LIN). The dSPACE
+ * blocks read <Message>_dt, _Length and _ID from the bus manager; here the
+ * values are measured directly from the received frames, so no DBC alias map
+ * (BCM_Msg_ID.py) is needed - pass the frame ID.
+ *
+ * Extended IDs: pass the 29-bit ID without any flag bits (e.g. 0x98DAF140).
+ * chan = 0 accepts any channel.
+ *
+ * A generic "on message *" handler is used; a specific handler in the test
+ * module takes precedence for its own message and is not affected.
+ */
+
+variables
+{
+  int    gF175MsgActive = 0;
+  dword  gF175MsgId     = 0;
+  int    gF175MsgChan   = 0;
+  long   gF175MsgCount  = 0;
+  int    gF175MsgDlc    = -1;
+  double gF175MsgLastT  = -1;
+  double gF175MsgSumDt  = 0;
+  double gF175MsgMinDt  = 0;
+  double gF175MsgMaxDt  = 0;
+}
+
+on message *
+{
+  double t;
+  double dt;
+
+  if (!gF175MsgActive) return;
+  if ((this.id & 0x1FFFFFFF) != gF175MsgId) return;
+  if (gF175MsgChan != 0 && this.can != gF175MsgChan) return;
+
+  t = this.time / 100000.0;                 // 10 us units -> seconds
+  gF175MsgDlc = this.dlc;
+  if (gF175MsgLastT >= 0)
+  {
+    dt = t - gF175MsgLastT;
+    gF175MsgSumDt += dt;
+    if (gF175MsgCount == 1 || dt < gF175MsgMinDt) gF175MsgMinDt = dt;
+    if (gF175MsgCount == 1 || dt > gF175MsgMaxDt) gF175MsgMaxDt = dt;
+    gF175MsgCount++;
+  }
+  else
+  {
+    gF175MsgCount = 1;
+  }
+  gF175MsgLastT = t;
+}
+
+void F175_MsgMeasureStart(dword id, int chan)
+{
+  gF175MsgId    = id;
+  gF175MsgChan  = chan;
+  gF175MsgCount = 0;
+  gF175MsgDlc   = -1;
+  gF175MsgLastT = -1;
+  gF175MsgSumDt = 0;
+  gF175MsgMinDt = 0;
+  gF175MsgMaxDt = 0;
+  gF175MsgActive = 1;
+}
+
+void F175_MsgMeasureStop()
+{
+  gF175MsgActive = 0;
+}
+
+// Cyclic_Message_Test: average cycle time within tolPercent, DLC check (dlc < 0 skips it).
+// Measures for windowMs. Needs at least 3 frames.
+testfunction F175_CyclicMessageTest(char tc[], dword id, int chan, double cycleMs,
+                                    double tolPercent, int dlc, dword windowMs)
+{
+  double avgMs;
+  int    ok;
+
+  F175_MsgMeasureStart(id, chan);
+  testWaitForTimeout(windowMs);
+  F175_MsgMeasureStop();
+
+  if (gF175MsgCount < 3)
+  {
+    testStepFail(tc, "ID 0x%X: only %d frame(s) received in %d ms", id, gF175MsgCount, windowMs);
+    return;
+  }
+  avgMs = (gF175MsgSumDt / (gF175MsgCount - 1)) * 1000.0;
+  ok = F175_InTol(avgMs, cycleMs, cycleMs * tolPercent / 100.0);
+
+  if (ok)
+    testStepPass(tc, "ID 0x%X cycle avg %f ms (expected %f +/- %f%%), min %f max %f ms",
+                 id, avgMs, cycleMs, tolPercent, gF175MsgMinDt * 1000.0, gF175MsgMaxDt * 1000.0);
+  else
+    testStepFail(tc, "ID 0x%X cycle avg %f ms (expected %f +/- %f%%), min %f max %f ms",
+                 id, avgMs, cycleMs, tolPercent, gF175MsgMinDt * 1000.0, gF175MsgMaxDt * 1000.0);
+
+  if (dlc >= 0)
+  {
+    if (gF175MsgDlc == dlc)
+      testStepPass(tc, "ID 0x%X DLC %d", id, gF175MsgDlc);
+    else
+      testStepFail(tc, "ID 0x%X DLC expected %d, got %d", id, dlc, gF175MsgDlc);
+  }
+}
+
+// Msg_Evaluation: message present (expectPresent = 1) or absent (0) during windowMs.
+testfunction F175_MsgPresence(char tc[], dword id, int chan, int expectPresent, dword windowMs)
+{
+  F175_MsgMeasureStart(id, chan);
+  testWaitForTimeout(windowMs);
+  F175_MsgMeasureStop();
+
+  if ((gF175MsgCount > 0) == (expectPresent != 0))
+    testStepPass(tc, "ID 0x%X %s as expected (%d frames in %d ms)", id, expectPresent ? "present" : "absent", gF175MsgCount, windowMs);
+  else
+    testStepFail(tc, "ID 0x%X expected %s, got %d frames in %d ms", id, expectPresent ? "present" : "absent", gF175MsgCount, windowMs);
+}

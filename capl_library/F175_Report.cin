@@ -1,0 +1,49 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Report.cin - verdict / step helpers
+ * ----------------------------------------------------------------------------
+ * Replacement for the AutomationDesk report blocks (Report.AddText, AddTable,
+ * verdict handling via _AD_.evaluation). CAPL user functions have no varargs,
+ * so callers build the message with snprintf() first.
+ *
+ * Example:
+ *   char msg[128];
+ *   snprintf(msg, elcount(msg), "speed=%d", v);
+ *   F175_RptCheck("TC_01", (v == 0), msg);
+ */
+
+void F175_RptInfo(char tc[], char msg[])
+{
+  TestStep(tc, "%s", msg);
+}
+
+void F175_RptPass(char tc[], char msg[])
+{
+  testStepPass(tc, "%s", msg);
+}
+
+void F175_RptFail(char tc[], char msg[])
+{
+  testStepFail(tc, "%s", msg);
+}
+
+// ok != 0 -> pass, else fail
+void F175_RptCheck(char tc[], int ok, char msg[])
+{
+  if (ok)
+    testStepPass(tc, "%s", msg);
+  else
+    testStepFail(tc, "%s", msg);
+}
+
+double F175_Abs(double x)
+{
+  if (x < 0) return -x;
+  return x;
+}
+
+// 1 when |actual - expected| <= tol (+ epsilon)
+int F175_InTol(double actual, double expected, double tol)
+{
+  return (F175_Abs(actual - expected) <= tol + F175_EPS);
+}

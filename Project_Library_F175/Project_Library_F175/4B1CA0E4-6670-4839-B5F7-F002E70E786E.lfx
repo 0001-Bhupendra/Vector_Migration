@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Test_Blocks'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1597125555.766" ModifyTime="1603977382.397" _CustomAttributes="{}" Guid="u'{4B1CA0E4-6670-4839-B5F7-F002E70E786E}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "94608D90-2B02-48A8-AEA5-8371E508B287.tbx" Type = "MetaTemplate.Frame"></Block>
+<Block XMLFileReference = "47C9B530-B073-42D4-94C1-C87CE04A1BF4.tbx" Type = "MetaTemplate.Frame"></Block>
+<Block XMLFileReference = "BC2AB283-89B9-4108-8217-8FF2F1D0E6D0.tbx" Type = "MetaTemplate.Frame"></Block>
+</SubSystems></Standard.LibraryFolder>

@@ -1,0 +1,471 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Diag.cin - UDS diagnostics on the NBC (BCM) ECU via the CDD
+ * ----------------------------------------------------------------------------
+ * Replacement for ControlDesk Access.DirectExecuteHexService, RemoteDiagnosticsCOM
+ * and the asamd3-based response parsing of the dSPACE library:
+ *   Session_Control               -> F175_DiagSession
+ *   Security_Access / _02         -> F175_DiagSecurityAccess (+ _CalcKey)
+ *   Tester_Present                -> F175_TesterPresentStart / Stop
+ *   ClearDTCs_and_Check_for_NoErrors -> F175_DiagClearDtc + F175_CheckNoDtc
+ *   Check_DTC_Status / DTC_Active / DTC_Passive -> F175_CheckDtcStatus
+ *   Diag_DTC_(De_)Qualification_Time, DTC_Mat_And_DeMat_Time -> F175_DtcMeasureTime
+ *   Param_read / Identification_Values (DIDs) -> F175_DiagExec + gF175Rsp[]
+ *
+ * Requests are created from the CDD (ECU qualifier NBC, qualifiers listed in
+ * analysis/cdd_service_qualifiers.txt). Where the exact PDU is known from the
+ * source blocks, the bytes are written with diagSetPrimitiveByte() so that no
+ * CDD parameter names are needed.
+ *
+ * Results of test functions are returned through globals (test functions
+ * cannot return values):
+ *   gF175DiagOk  1 = positive response     gF175Nrc   NRC of a negative response
+ *   gF175Rsp[]   full response bytes       gF175RspLen response length
+ *
+ * VERIFY ON FIRST COMPILE (CANoe 20): diagGetPrimitiveByte / diagSetPrimitiveByte /
+ * diagResize / diagGetPrimitiveSize signatures, the "diagRequest *" parameter type
+ * and the qualifier names below. This file has not been compiled.
+ */
+
+variables
+{
+  diagRequest NBC.Default_Start                                  gF175ReqDefault;
+  diagRequest NBC.ExtendedDiagnostic_Start                       gF175ReqExtended;
+  diagRequest NBC.SystemSupplierSpecificRequestSeed_Request      gF175ReqSeed;
+  diagRequest NBC.SystemSupplierSpecificSendKey_Send             gF175ReqKey;
+  diagRequest NBC.FaultMem_SUBF_02                               gF175ReqDtcStatus;
+  diagRequest NBC.FaultMem_Clear                                 gF175ReqClear;
+  diagRequest NBC.TesterPresent_Tester_Prresent                  gF175ReqTester;
+
+  msTimer gF175TesterTimer;
+  dword   gF175TesterPeriodMs = 0;
+
+  int     gF175DiagWaiting = 0;
+  int     gF175DiagOk      = 0;
+  int     gF175Nrc         = 0;
+  int     gF175RspLen      = 0;
+  byte    gF175Rsp[512];
+
+  // DTC list of the last F175_DiagReadDtcByStatus()
+  int     gF175DtcCount    = 0;
+  dword   gF175DtcCode[64];
+  byte    gF175DtcStatus[64];
+  double  gF175DtcElapsedS = 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Response capture (only while a request issued by this library is pending,
+ * so cyclic tester-present answers do not overwrite the result)
+ * ------------------------------------------------------------------------ */
+
+on diagResponse *
+{
+  long i;
+  long n;
+
+  if (!gF175DiagWaiting) return;
+
+  n = diagGetPrimitiveSize(this);
+  if (n > 512) n = 512;
+  for (i = 0; i < n; i++)
+  {
+    gF175Rsp[i] = diagGetPrimitiveByte(this, i);
+  }
+  gF175RspLen = n;
+  gF175DiagWaiting = 0;
+}
+
+on timer gF175TesterTimer
+{
+  if (gF175TesterPeriodMs > 0)
+  {
+    diagSendRequest(gF175ReqTester);
+    setTimer(gF175TesterTimer, gF175TesterPeriodMs);
+  }
+}
+
+// Tester_Present: cyclic tester present (CANoe can also do this in the diagnostic
+// configuration; use only one of the two).
+void F175_TesterPresentStart(dword periodMs)
+{
+  gF175TesterPeriodMs = periodMs;
+  setTimer(gF175TesterTimer, periodMs);
+}
+
+void F175_TesterPresentStop()
+{
+  gF175TesterPeriodMs = 0;
+  cancelTimer(gF175TesterTimer);
+}
+
+/* ---------------------------------------------------------------------------
+ * Generic request execution
+ * ------------------------------------------------------------------------ */
+
+// Send a request and wait for the response. Sets gF175DiagOk / gF175Nrc / gF175Rsp.
+testfunction F175_DiagExec(diagRequest * req, dword timeoutMs)
+{
+  long r;
+
+  gF175DiagOk = 0;
+  gF175Nrc = 0;
+  gF175RspLen = 0;
+  gF175DiagWaiting = 1;
+
+  diagSendRequest(req);
+  r = testWaitForDiagResponse(req, timeoutMs);
+  if (r == 1 && gF175RspLen == 0)
+  {
+    testWaitForTimeout(5);                 // let the response event handler run
+  }
+  gF175DiagWaiting = 0;
+
+  if (gF175RspLen > 0)
+  {
+    if (gF175Rsp[0] == 0x7F)
+    {
+      if (gF175RspLen > 2) gF175Nrc = gF175Rsp[2];
+    }
+    else
+    {
+      gF175DiagOk = 1;
+    }
+  }
+}
+
+// DirectExecuteHexService + positive response check for the expected response SID
+// (expectedSid = request SID + 0x40). Writes the verdict.
+testfunction F175_DiagExecCheck(char tc[], char what[], diagRequest * req, byte expectedSid)
+{
+  F175_DiagExec(req, F175_DIAG_TIMEOUT_MS);
+
+  if (gF175RspLen == 0)
+    testStepFail(tc, "%s: no response within %d ms", what, F175_DIAG_TIMEOUT_MS);
+  else if (!gF175DiagOk)
+    testStepFail(tc, "%s: negative response, NRC 0x%02X", what, gF175Nrc);
+  else if (gF175Rsp[0] != expectedSid)
+    testStepFail(tc, "%s: unexpected response SID 0x%02X (expected 0x%02X)", what, gF175Rsp[0], expectedSid);
+  else
+    testStepPass(tc, "%s: positive response (%d bytes)", what, gF175RspLen);
+
+  gF175DiagOk = (gF175RspLen > 0 && gF175Rsp[0] == expectedSid);
+}
+
+/* ---------------------------------------------------------------------------
+ * Session control (Session_Control): 1 = default, 3 = extended
+ * ------------------------------------------------------------------------ */
+
+testfunction F175_DiagSession(char tc[], int session)
+{
+  if (session == 3)
+    F175_DiagExecCheck(tc, "Extended session (10 03)", gF175ReqExtended, 0x50);
+  else
+    F175_DiagExecCheck(tc, "Default session (10 01)", gF175ReqDefault, 0x50);
+}
+
+/* ---------------------------------------------------------------------------
+ * Security access
+ * Source algorithm (Security_Access.tbx):  state = seed (32 bit, held in a 64 bit
+ * register); repeat 109 times: carry = bit31(state); state <<= 1; if carry
+ * state ^= 0x2DCF57A9.  Key = lower 32 bits of state (bytes sent MSB first).
+ * Reference implementation with unit test: tools/seedkey_ref.py
+ * ------------------------------------------------------------------------ */
+
+dword F175_DiagCalcKey(dword seed)
+{
+  qword calc;
+  qword mask;
+  int   i;
+  int   carry;
+
+  calc = seed;
+  mask = F175_SEC_MASK;
+  for (i = 0; i < F175_SEC_ROUNDS; i++)
+  {
+    carry = (int)((calc >> 31) & 1);
+    calc = calc << 1;
+    if (carry) calc = calc ^ mask;
+  }
+  return (dword)(calc & 0xFFFFFFFF);
+}
+
+// Extended session -> request seed (27 <level>) -> send key (27 <level+1>).
+// level 5: key calculated from the seed. level 3: constant key 00 09 99 99 as in
+// Security_Access_02.tbx. Retries the extended session up to 6 times as the source.
+testfunction F175_DiagSecurityAccess(char tc[], int level)
+{
+  int   tries;
+  int   sessionOk;
+  dword seed;
+  dword key;
+  long  i;
+
+  sessionOk = 0;
+  for (tries = 0; tries < 6 && !sessionOk; tries++)
+  {
+    F175_DiagExec(gF175ReqExtended, F175_DIAG_TIMEOUT_MS);
+    sessionOk = gF175DiagOk;
+  }
+  if (!sessionOk)
+  {
+    testStepFail(tc, "Security access: extended session not reached after 6 tries");
+    gF175DiagOk = 0;
+    return;
+  }
+
+  // 27 <level> : request seed
+  diagResize(gF175ReqSeed, 2);
+  diagSetPrimitiveByte(gF175ReqSeed, 0, 0x27);
+  diagSetPrimitiveByte(gF175ReqSeed, 1, level);
+  F175_DiagExec(gF175ReqSeed, F175_DIAG_TIMEOUT_MS);
+  if (!gF175DiagOk || gF175RspLen < 6 || gF175Rsp[0] != 0x67)
+  {
+    testStepFail(tc, "Security access: seed request (27 %02X) failed, NRC 0x%02X, length %d", level, gF175Nrc, gF175RspLen);
+    gF175DiagOk = 0;
+    return;
+  }
+  seed = ((dword)gF175Rsp[2] << 24) | ((dword)gF175Rsp[3] << 16) | ((dword)gF175Rsp[4] << 8) | (dword)gF175Rsp[5];
+
+  if (level == F175_SEC_LEVEL_FIXKEY)
+    key = 0x00099999;
+  else
+    key = F175_DiagCalcKey(seed);
+
+  // 27 <level+1> <key>
+  diagResize(gF175ReqKey, 6);
+  diagSetPrimitiveByte(gF175ReqKey, 0, 0x27);
+  diagSetPrimitiveByte(gF175ReqKey, 1, level + 1);
+  diagSetPrimitiveByte(gF175ReqKey, 2, (key >> 24) & 0xFF);
+  diagSetPrimitiveByte(gF175ReqKey, 3, (key >> 16) & 0xFF);
+  diagSetPrimitiveByte(gF175ReqKey, 4, (key >> 8) & 0xFF);
+  diagSetPrimitiveByte(gF175ReqKey, 5, key & 0xFF);
+  F175_DiagExec(gF175ReqKey, F175_DIAG_TIMEOUT_MS);
+
+  if (gF175DiagOk && gF175Rsp[0] == 0x67)
+  {
+    testStepPass(tc, "Security access level %d unlocked (seed 0x%08X, key 0x%08X)", level, seed, key);
+    gF175DiagOk = 1;
+  }
+  else
+  {
+    testStepFail(tc, "Security access level %d: key rejected, NRC 0x%02X (seed 0x%08X, key 0x%08X)", level, gF175Nrc, seed, key);
+    gF175DiagOk = 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * DTC handling
+ * ------------------------------------------------------------------------ */
+
+int _HexDigit(char c)
+{
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  return -1;
+}
+
+// "U1A2292" (SAE style, 7 chars) or "0x07010A" (raw 24 bit) -> 24 bit DTC; 0xFFFFFFFF on error.
+dword F175_DtcFromString(char s[])
+{
+  dword v;
+  int   i;
+  int   d;
+  int   type;
+
+  if (strlen(s) == 8 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
+  {
+    v = 0;
+    for (i = 2; i < 8; i++)
+    {
+      d = _HexDigit(s[i]);
+      if (d < 0) return 0xFFFFFFFF;
+      v = (v << 4) | d;
+    }
+    return v;
+  }
+  if (strlen(s) == 7)
+  {
+    switch (s[0])
+    {
+      case 'P': type = 0; break;
+      case 'C': type = 1; break;
+      case 'B': type = 2; break;
+      case 'U': type = 3; break;
+      default:  return 0xFFFFFFFF;
+    }
+    d = s[1] - '0';
+    if (d < 0 || d > 3) return 0xFFFFFFFF;
+    i = _HexDigit(s[2]);
+    if (i < 0) return 0xFFFFFFFF;
+    // high byte = type(2 bit) | digit2(2 bit) | digit3(4 bit)
+    v = ((dword)((type << 6) | (d << 4) | i)) << 16;
+    for (i = 3; i < 7; i++)
+    {
+      d = _HexDigit(s[i]);
+      if (d < 0) return 0xFFFFFFFF;
+      v |= ((dword)d << ((6 - i) * 4));       // remaining 4 hex digits = mid + low byte
+    }
+    return v;
+  }
+  return 0xFFFFFFFF;
+}
+
+// 19 02 <mask>: fills gF175DtcCount / gF175DtcCode[] / gF175DtcStatus[]. Result in gF175DiagOk.
+testfunction F175_DiagReadDtcByStatus(byte statusMask)
+{
+  long i;
+
+  gF175DtcCount = 0;
+  diagResize(gF175ReqDtcStatus, 3);
+  diagSetPrimitiveByte(gF175ReqDtcStatus, 0, 0x19);
+  diagSetPrimitiveByte(gF175ReqDtcStatus, 1, 0x02);
+  diagSetPrimitiveByte(gF175ReqDtcStatus, 2, statusMask);
+  F175_DiagExec(gF175ReqDtcStatus, F175_DIAG_TIMEOUT_MS);
+
+  if (!gF175DiagOk || gF175RspLen < 3 || gF175Rsp[0] != 0x59) { gF175DiagOk = 0; return; }
+
+  // 59 02 <availabilityMask> { DTC hi, mid, lo, status } ...
+  for (i = 3; i + 3 < gF175RspLen && gF175DtcCount < 64; i += 4)
+  {
+    gF175DtcCode[gF175DtcCount]   = ((dword)gF175Rsp[i] << 16) | ((dword)gF175Rsp[i + 1] << 8) | (dword)gF175Rsp[i + 2];
+    gF175DtcStatus[gF175DtcCount] = gF175Rsp[i + 3];
+    gF175DtcCount++;
+  }
+}
+
+// Status byte of a DTC in the last read list, or -1 if the DTC is not stored.
+long F175_DtcStatusOf(dword dtc)
+{
+  int i;
+
+  for (i = 0; i < gF175DtcCount; i++)
+  {
+    if (gF175DtcCode[i] == dtc) return gF175DtcStatus[i];
+  }
+  return -1;
+}
+
+// dSPACE state from the status byte (bit0 testFailed, bit3 confirmedDTC).
+int F175_DtcState(long status)
+{
+  if (status < 0) return F175_DTC_NOT_ACTIVE;
+  if (status & 0x01) return F175_DTC_ACTIVE;
+  if (status & 0x08) return F175_DTC_PASSIVE;
+  return F175_DTC_NOT_ACTIVE;
+}
+
+void _DtcStateName(int state, char out[])
+{
+  switch (state)
+  {
+    case 1:  snprintf(out, elcount(out), "Active");     break;
+    case 2:  snprintf(out, elcount(out), "Passive");    break;
+    default: snprintf(out, elcount(out), "Not_Active"); break;
+  }
+}
+
+// ClearDiagnosticInformation: 14 FF FF FF
+testfunction F175_DiagClearDtc(char tc[])
+{
+  diagResize(gF175ReqClear, 4);
+  diagSetPrimitiveByte(gF175ReqClear, 0, 0x14);
+  diagSetPrimitiveByte(gF175ReqClear, 1, 0xFF);
+  diagSetPrimitiveByte(gF175ReqClear, 2, 0xFF);
+  diagSetPrimitiveByte(gF175ReqClear, 3, 0xFF);
+  F175_DiagExecCheck(tc, "Clear DTCs (14 FF FF FF)", gF175ReqClear, 0x54);
+}
+
+// Check_DTC_Status
+testfunction F175_CheckDtcStatus(char tc[], char dtcText[], int expectedState)
+{
+  dword dtc;
+  long  status;
+  int   state;
+  char  expTxt[16];
+  char  actTxt[16];
+
+  dtc = F175_DtcFromString(dtcText);
+  if (dtc == 0xFFFFFFFF)
+  {
+    testStepFail(tc, "Invalid DTC string '%s'", dtcText);
+    return;
+  }
+  F175_DiagReadDtcByStatus(0xFF);
+  if (!gF175DiagOk)
+  {
+    testStepFail(tc, "DTC %s: read DTC by status failed (NRC 0x%02X, length %d)", dtcText, gF175Nrc, gF175RspLen);
+    return;
+  }
+  status = F175_DtcStatusOf(dtc);
+  state  = F175_DtcState(status);
+  _DtcStateName(expectedState, expTxt);
+  _DtcStateName(state, actTxt);
+
+  if (state == expectedState)
+    testStepPass(tc, "DTC %s is %s (status 0x%02X)", dtcText, actTxt, status);
+  else
+    testStepFail(tc, "DTC %s expected %s, got %s (status 0x%02X)", dtcText, expTxt, actTxt, status);
+}
+
+// No_DTC_Present: no DTC with any status bit set
+testfunction F175_CheckNoDtc(char tc[])
+{
+  F175_DiagReadDtcByStatus(0xFF);
+  if (!gF175DiagOk)
+    testStepFail(tc, "Read DTC by status failed (NRC 0x%02X, length %d)", gF175Nrc, gF175RspLen);
+  else if (gF175DtcCount == 0)
+    testStepPass(tc, "No DTC stored");
+  else
+    testStepFail(tc, "%d DTC(s) stored, first 0x%06X status 0x%02X", gF175DtcCount, gF175DtcCode[0], gF175DtcStatus[0]);
+}
+
+// ClearDTCs_and_Check_for_NoErrors
+testfunction F175_ClearAndCheckNoDtc(char tc[])
+{
+  F175_DiagClearDtc(tc);
+  F175_CheckNoDtc(tc);
+}
+
+// Diag_DTC_Qualification_Time / Diag_DTC_De_Qualification_Time / DTC_Mat_And_DeMat_Time_Measurement:
+// poll until the DTC reaches targetState, then compare the elapsed time since the call with
+// expectedS +/- tolS. Resolution is the polling interval plus one diagnostic round trip.
+// Call it right after applying the stimulus. Elapsed time is left in gF175DtcElapsedS.
+testfunction F175_DtcMeasureTime(char tc[], char dtcText[], int targetState,
+                                 double expectedS, double tolS, double maxWaitS)
+{
+  dword  dtc;
+  double t0;
+  int    reached;
+  char   tgtTxt[16];
+
+  dtc = F175_DtcFromString(dtcText);
+  if (dtc == 0xFFFFFFFF)
+  {
+    testStepFail(tc, "Invalid DTC string '%s'", dtcText);
+    return;
+  }
+  _DtcStateName(targetState, tgtTxt);
+  t0 = timeNowFloat();
+  reached = 0;
+  gF175DtcElapsedS = 0;
+
+  while ((timeNowFloat() - t0) <= maxWaitS)
+  {
+    F175_DiagReadDtcByStatus(0xFF);
+    if (gF175DiagOk && F175_DtcState(F175_DtcStatusOf(dtc)) == targetState)
+    {
+      reached = 1;
+      break;
+    }
+    testWaitForTimeout(50);
+  }
+  gF175DtcElapsedS = timeNowFloat() - t0;
+
+  if (!reached)
+    testStepFail(tc, "DTC %s did not become %s within %f s", dtcText, tgtTxt, maxWaitS);
+  else if (F175_InTol(gF175DtcElapsedS, expectedS, tolS))
+    testStepPass(tc, "DTC %s became %s after %f s (expected %f +/- %f)", dtcText, tgtTxt, gF175DtcElapsedS, expectedS, tolS);
+  else
+    testStepFail(tc, "DTC %s became %s after %f s (expected %f +/- %f)", dtcText, tgtTxt, gF175DtcElapsedS, expectedS, tolS);
+}

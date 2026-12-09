@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'XCP_Evalaution'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1596527068.03" ModifyTime="1626507534.777" _CustomAttributes="{}" Guid="u'{8B550123-D2F8-4A5F-9A7F-C63F301C3990}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "8E343874-CC22-4657-979C-E0FDF8E39A3C.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "F4AFDC84-762A-4681-A34F-91391100E828.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "EAAB9DC7-881E-421D-B8C8-1129DFAF27CE.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "9EB0312C-F578-49D3-8819-6D2B1CC0778C.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "16EB924F-D0EC-4C90-A088-87CA28FC0BDD.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "9973E9E0-F927-4BD6-BF8C-1E569D116DA7.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

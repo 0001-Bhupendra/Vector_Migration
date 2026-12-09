@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TemplateBlock xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  SchemaVersion="1.9"><Block xsi:type = "MainLibrary.Serial" Name="u'Start_Of_PreConditions'" Author="u'rke6kor'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1497277008.091" ModifyTime="1599662910.918" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{B8306CB5-E559-422B-BAD3-63754F48D0E5}'" EnableMode="True" CollapsedState="True" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects></DataObjects>
+<SubSystems><Block xsi:type = "MainLibrary.Serial" Name="u'_impl'" Author="u'RKE6KOR'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1497879081.785" ModifyTime="1599662910.918" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{F787751B-CD9D-4208-A638-317ACBDAD6BF}'" EnableMode="True" CollapsedState="False" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects></DataObjects>
+<SubSystems><Block xsi:type = "Standard.LibraryLinkBlock" Name="u'RT_WriteVariables'" Author="u'RKE6KOR'" Description="u'Set BATT Voltage to 13V\r\nSet Ignition to ON\r\nSet VehicleSpeed to 0'" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1497879099.097" ModifyTime="1599662910.918" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{0EB9BAC5-2905-4F5B-863F-53C0003415B1}'" EnableMode="True" CollapsedState="True" CustomLibraryLink="u'BCM Common Library.RT_WriteVariables'" IsDynamicLink="True" ConstructorType= "tam_librarylinks.LibraryLinkBlock" ><SubSystems></SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="32" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+<InheritedDataObjects><DOB xsi:type = "MainLibrary.List"  Name="u'List'" Author="u'RKE6KOR'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1497873530.411" ModifyTime="1599662910.918" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" ValuesOnly="False" Value="[{u'VariableName': u'VBatt_VoltageControl_Switch', u'Value': 1}, {u'VariableName': u'VBatt_VoltageControl', u'Value': 13.0}, {u'VariableName': u'di_kl_s_zas', u'Value': 1}, {u'VariableName': u'di_kl15_zas1', u'Value': 1}, {u'VariableName': u'si_ESP_21__ESP_v_Signal_KCAN', u'Value': 0}, {u'VariableName': u'si_Gateway_71__ESP_v_Signal_KCAN', u'Value': 0}, {u'VariableName': u'si_ESP_21__ESP_QBit_v_Signal_KCAN', u'Value': 0}, {u'VariableName': u'si_Gateway_71__ESP_21_alt_KCAN', u'Value': 0}]" Values="[]" ConstructorType = "tam_mainlibrary.DSList"></DOB>
+</InheritedDataObjects>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</TemplateBlock>

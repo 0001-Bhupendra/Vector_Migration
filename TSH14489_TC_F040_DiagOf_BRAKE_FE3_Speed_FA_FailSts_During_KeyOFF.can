@@ -1,0 +1,479 @@
+/*@!Encoding:1252*/
+/*
+ * CAPL Test Module
+ * ----------------------------------------------------------------------------
+ * Converted from dSPACE AutomationDesk sequence:
+ *   TSH14489 TC_F040_DiagOf_BRAKE_FE3_Speed_FA_FailSts_During_KeyOFF
+ *   (0B02AF29-3ED3-42F4-A6B1-5F63974831D8.sqx, suite TSHF244 F244_F040_TS_388)
+ *
+ * Source structure -> CAPL mapping
+ *   PreConditions                       -> _Preconditions()
+ *   Capture_Settings (VariablesToCapture)-> trackers gTrk[] + sampler timer
+ *   F175_Capturing_Stimulation_And_Classification1..6 -> TC_01 .. TC_06
+ *   PostConditions                      -> _Postconditions()
+ *
+ * Only the ENABLED frame of the source (BCM_BEG_F175_Capturing_TestBlock1,
+ * the NFR_SPEED variant) is converted. The first frame in the source
+ * (C1CAN_BRAKE_FE3 variant) has EnableMode="False" and is not converted.
+ *
+ * Disabled blocks in the source (EnableMode="False") are NOT converted:
+ *   Term15_1 / Term15_2 writes in step 1, ParkingLightsCommand writes,
+ *   DTC_Active_* / DTC_Passive blocks, Proxy_write in PostConditions.
+ *
+ * F244 signal check (DBC/LDF of F244 = BH + Body + Access):
+ *   Commented out because the signal does not exist on any F244 bus:
+ *     so_sys_F040_KeySts_C1CAN, so_sys_F040_KeySts_C2CAN  (F244 has no C1/C2 CAN, only Body/Access)
+ *     si_sys_NPS_ParkingLightsCommand                     (not in any F244 DBC; NPS_INFO 0x3CA has
+ *                                                          only NPS_FrontSensorButtonSts)
+ *   Search for "F244: not found" to see each place.
+ *
+ * ADAPTERS THAT MUST BE ADAPTED TO THE CANoe PROJECT
+ *   1. NS_HIL / signal names : stimulus (si_sys_*) and observed (so_sys_*)
+ *      values are accessed as CANoe system variables in namespace gNsHil.
+ *      Change _WriteVar() / _ReadVar() if you use DBC signals instead.
+ *   2. _DiagClearAllDTCs()   : UDS 0x14 - needs the project diagnostic description.
+ *   3. _DiagReadStatusByte() : UDS 0x19 0x02 - needs the project diagnostic description.
+ *   Both diagnostic adapters FAIL the test until implemented (never pass silently).
+ */
+
+includes
+{
+}
+
+variables
+{
+  // ---- Timing constants (ms) ----------------------------------------------
+  const int    SAMPLE_MS          = 10;     // capture sample period (assumption)
+  const dword  WAIT_PRE_MS        = 1000;   // Wait in PreConditions
+  const dword  WAIT_STEP2_MS      = 1000;   // Wait_1 in step 2
+  const dword  WAIT_STEP3_MS      = 2500;   // Wait in step 3
+  const dword  WAIT_POST_MS       = 1000;   // Wait_2 in PostConditions
+  const dword  OBSERVE_AFTER_MS   = 2000;   // capture tail after stimulus (assumption, not in source)
+
+  // ---- Tracker indices (must match gTrk[] size = TRK_COUNT) ---------------
+  // F244: not found - C1/C2 CAN do not exist on F244 (Body/Access instead)
+  // const int    TRK_C1CAN          = 0;
+  // const int    TRK_C2CAN          = 1;
+  const int    TRK_BHCAN          = 0;
+  const int    TRK_BODYCAN        = 1;
+  const int    TRK_ACCESSCAN      = 2;
+  const int    TRK_COUNT          = 3;
+
+  // ---- DTC states (as used by Check_DTC_Status) ---------------------------
+  const int    DTC_NOT_ACTIVE     = 0;
+  const int    DTC_ACTIVE         = 1;
+  const int    DTC_PASSIVE        = 2;
+
+  const double EPS                = 0.0005;
+
+  // ---- DUT DTC ------------------------------------------------------------
+  char         gDtcSpeedFa[8]     = "U1A2292";   // used in TC_01..TC_06
+  char         gDtcSpeedFaAlt[8]  = "U1A2291";   // used in TC_04 (as in source)
+
+  // ---- System variable namespace -----------------------------------------
+  char         gNsHil[16]         = "HIL";
+
+  // ---- Capture ------------------------------------------------------------
+  msTimer      gSampleTimer;
+  int          gCaptureActive     = 0;
+
+  struct SigTrack
+  {
+    char   name[64];
+    double last;
+    double minVal;
+    double maxVal;
+    int    rising;
+    int    falling;
+    long   samples;
+  };
+
+  struct SigTrack gTrk[3];
+}
+
+/* ============================================================================
+ * Events
+ * ========================================================================== */
+
+on timer gSampleTimer
+{
+  int i;
+
+  if (gCaptureActive)
+  {
+    for (i = 0; i < TRK_COUNT; i++)
+    {
+      _SampleTracker(i);
+    }
+    setTimer(gSampleTimer, SAMPLE_MS);
+  }
+}
+
+on stopMeasurement
+{
+  gCaptureActive = 0;
+  cancelTimer(gSampleTimer);
+}
+
+/* ============================================================================
+ * Variable access adapter (RT_WriteVariable / capture of so_sys_* signals)
+ * ========================================================================== */
+
+void _WriteVar(char name[], double value)
+{
+  TestStep("Stim", "%s = %.1f", name, value);
+  sysSetVariableFloat(gNsHil, name, value);
+}
+
+double _ReadVar(char name[])
+{
+  return sysGetVariableFloat(gNsHil, name);
+}
+
+/* ============================================================================
+ * Capture / classification helpers
+ * (replacement for F175_Capture_Initalize + Raising_n_Falling_EdgeCounts_and_Max_Min_Values
+ *  + Signal_is_Constant)
+ * ========================================================================== */
+
+void _InitTrackers()
+{
+  // F244: not found - no C1/C2 CAN on F244
+  // snprintf(gTrk[TRK_C1CAN].name,     elcount(gTrk[TRK_C1CAN].name),     "so_sys_F040_KeySts_C1CAN");
+  // snprintf(gTrk[TRK_C2CAN].name,     elcount(gTrk[TRK_C2CAN].name),     "so_sys_F040_KeySts_C2CAN");
+  snprintf(gTrk[TRK_BHCAN].name,     elcount(gTrk[TRK_BHCAN].name),     "so_sys_F040_KeySts_BHCAN");
+  snprintf(gTrk[TRK_BODYCAN].name,   elcount(gTrk[TRK_BODYCAN].name),   "so_sys_F040_KeySts_BODYCAN");
+  snprintf(gTrk[TRK_ACCESSCAN].name, elcount(gTrk[TRK_ACCESSCAN].name), "so_sys_F040_KeySts_ACCESSCAN");
+}
+
+void _ResetTracker(int i)
+{
+  gTrk[i].last    = 0;
+  gTrk[i].minVal  = 0;
+  gTrk[i].maxVal  = 0;
+  gTrk[i].rising  = 0;
+  gTrk[i].falling = 0;
+  gTrk[i].samples = 0;
+}
+
+void _SampleTracker(int i)
+{
+  double v;
+
+  v = _ReadVar(gTrk[i].name);
+
+  if (gTrk[i].samples == 0)
+  {
+    gTrk[i].minVal = v;
+    gTrk[i].maxVal = v;
+  }
+  else
+  {
+    if (v < gTrk[i].minVal) gTrk[i].minVal = v;
+    if (v > gTrk[i].maxVal) gTrk[i].maxVal = v;
+    if (v > gTrk[i].last)   gTrk[i].rising++;
+    else if (v < gTrk[i].last) gTrk[i].falling++;
+  }
+
+  gTrk[i].last = v;
+  gTrk[i].samples++;
+}
+
+void _StartCapture()
+{
+  int i;
+
+  for (i = 0; i < TRK_COUNT; i++)
+  {
+    _ResetTracker(i);
+    _SampleTracker(i);        // seed with the value at window start
+  }
+  gCaptureActive = 1;
+  setTimer(gSampleTimer, SAMPLE_MS);
+}
+
+void _StopCapture()
+{
+  gCaptureActive = 0;
+  cancelTimer(gSampleTimer);
+}
+
+double _AbsD(double x)
+{
+  if (x < 0) return -x;
+  return x;
+}
+
+// Signal_is_Constant (Tolerance_Calculation = "No", Tolerance = 0)
+void _CheckConstant(char tc[], int idx, double expected)
+{
+  if (gTrk[idx].samples > 0
+      && _AbsD(gTrk[idx].minVal - expected) <= EPS
+      && _AbsD(gTrk[idx].maxVal - expected) <= EPS)
+  {
+    testStepPass(tc, "%s constant at %.3f", gTrk[idx].name, expected);
+  }
+  else
+  {
+    testStepFail(tc, "%s expected constant %.3f, got min %.3f max %.3f (%d samples)",
+                 gTrk[idx].name, expected, gTrk[idx].minVal, gTrk[idx].maxVal, gTrk[idx].samples);
+  }
+}
+
+// Raising_n_Falling_EdgeCounts_and_Max_Min_Values
+void _CheckEdges(char tc[], int idx,
+                 int nRise, int tolRise, int nFall, int tolFall,
+                 double maxV, double tolMax, double minV, double tolMin)
+{
+  int ok;
+
+  ok = 1;
+  if (gTrk[idx].samples == 0)                                ok = 0;
+  if (gTrk[idx].rising  < nRise - tolRise || gTrk[idx].rising  > nRise + tolRise) ok = 0;
+  if (gTrk[idx].falling < nFall - tolFall || gTrk[idx].falling > nFall + tolFall) ok = 0;
+  if (_AbsD(gTrk[idx].maxVal - maxV) > tolMax + EPS)         ok = 0;
+  if (_AbsD(gTrk[idx].minVal - minV) > tolMin + EPS)         ok = 0;
+
+  if (ok)
+  {
+    testStepPass(tc, "%s edges rising=%d falling=%d max=%.3f min=%.3f",
+                 gTrk[idx].name, gTrk[idx].rising, gTrk[idx].falling, gTrk[idx].maxVal, gTrk[idx].minVal);
+  }
+  else
+  {
+    testStepFail(tc, "%s expected rising=%d falling=%d max=%.3f min=%.3f, got rising=%d falling=%d max=%.3f min=%.3f",
+                 gTrk[idx].name, nRise, nFall, maxV, minV,
+                 gTrk[idx].rising, gTrk[idx].falling, gTrk[idx].maxVal, gTrk[idx].minVal);
+  }
+}
+
+/* ============================================================================
+ * Diagnostic adapters (Diag_ClearAllDTCs / Check_DTC_Status)
+ * ========================================================================== */
+
+// TODO: implement with the project diagnostic description (UDS 0x14 FFFFFF).
+void _DiagClearAllDTCs(char tc[])
+{
+  TestStep(tc, "Diag_ClearAllDTCs");
+  testStepFail(tc, "_DiagClearAllDTCs() is not implemented - add UDS 0x14 (ClearDiagnosticInformation, group FFFFFF)");
+}
+
+// TODO: implement with the project diagnostic description (UDS 0x19 0x02 / 0x19 0x06).
+// Return the DTC status byte for the given DTC, or -1 when unavailable.
+long _DiagReadStatusByte(char dtc[])
+{
+  return -1;
+}
+
+// Assumed mapping of the UDS status byte to the dSPACE library states.
+int _StatusByteToState(long status)
+{
+  if (status & 0x01) return DTC_ACTIVE;      // bit0 testFailed
+  if (status & 0x08) return DTC_PASSIVE;     // bit3 confirmedDTC, no longer failing
+  return DTC_NOT_ACTIVE;
+}
+
+void _StateName(int state, char out[])
+{
+  switch (state)
+  {
+    case 0:  snprintf(out, elcount(out), "Not_Active"); break;
+    case 1:  snprintf(out, elcount(out), "Active");     break;
+    case 2:  snprintf(out, elcount(out), "Passive");    break;
+    default: snprintf(out, elcount(out), "Unknown");    break;
+  }
+}
+
+// Check_DTC_Status
+void _CheckDtcStatus(char tc[], char dtc[], int expected)
+{
+  long status;
+  int  state;
+  char expTxt[16];
+  char actTxt[16];
+
+  status = _DiagReadStatusByte(dtc);
+  _StateName(expected, expTxt);
+
+  if (status < 0)
+  {
+    testStepFail(tc, "DTC %s: no status available (diag adapter missing or no response), expected %s", dtc, expTxt);
+    return;
+  }
+
+  state = _StatusByteToState(status);
+  _StateName(state, actTxt);
+
+  if (state == expected)
+    testStepPass(tc, "DTC %s status %s (0x%02X)", dtc, actTxt, status);
+  else
+    testStepFail(tc, "DTC %s expected %s, got %s (status byte 0x%02X)", dtc, expTxt, actTxt, status);
+}
+
+/* ============================================================================
+ * PreConditions / PostConditions
+ * ========================================================================== */
+
+testfunction _Preconditions()
+{
+  TestStep("PRE", "Key off, speed signal OK, NFR_SPEED message enabled");
+
+  // Proxy_write(Power_Unit_Extended = 2) is dSPACE specific -> select the matching
+  // power unit variant in the CANoe configuration instead.
+
+  _WriteVar("si_sys_TcSen_bTerm15_1",        0);
+  _WriteVar("si_sys_TcSen_bTerm15_2",        0);
+  _WriteVar("si_sys_TcSen_bTermS",           0);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA",       0);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  testWaitForTimeout(WAIT_PRE_MS);
+
+  _WriteVar("si_sys_NCM_StopStartSts",       0);
+  _WriteVar("si_sys_NCM_EngineSts",          0);
+  _WriteVar("si_sys_NFR_SPEED_Enable",       1);
+  _WriteVar("si_sys_NFR_SPEED_crc",          1);
+  _WriteVar("si_sys_NFR_SPEED_MsgCounter_tmpsteplen", 1);
+
+  _DiagClearAllDTCs("PRE");
+}
+
+testfunction _Postconditions()
+{
+  TestStep("POST", "Restore initial state");
+
+  _WriteVar("si_sys_TcSen_bTerm15_1",        0);
+  _WriteVar("si_sys_TcSen_bTerm15_2",        0);
+  _WriteVar("si_sys_TcSen_bTermS",           0);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA",       0);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  testWaitForTimeout(WAIT_POST_MS);
+
+  _WriteVar("si_sys_NCM_StopStartSts",       0);
+  _WriteVar("si_sys_NCM_EngineSts",          0);
+  _WriteVar("si_sys_NFR_SPEED_Enable",       1);
+  _WriteVar("si_sys_NFR_SPEED_crc",          1);
+  _WriteVar("si_sys_NFR_SPEED_MsgCounter_tmpsteplen", 1);
+}
+
+/* ============================================================================
+ * Test cases (one per F175_Capturing_Stimulation_And_Classification frame)
+ * The frames build on each other; run them in order from MainTest().
+ * ========================================================================== */
+
+// Frame 1: no stimulus (RT_WriteVariable_11/_12 disabled in source)
+testcase TC_01_KeyStsEdges_NoStimulus()
+{
+  TestStep("TC_01", "Observe KeySts edges without stimulus; DTC U1A2292 must be Not_Active");
+
+  _StartCapture();
+  testWaitForTimeout(OBSERVE_AFTER_MS);
+  _StopCapture();
+
+  _CheckEdges("TC_01", TRK_BODYCAN,   1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  _CheckEdges("TC_01", TRK_ACCESSCAN, 1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  _CheckEdges("TC_01", TRK_BHCAN,     1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  _CheckDtcStatus("TC_01", gDtcSpeedFa, DTC_NOT_ACTIVE);
+}
+
+// Frame 2: Speed_FA_FailSts 0 -> (1 s) -> 1
+testcase TC_02_FailStsSet_KeyStsConstant1()
+{
+  TestStep("TC_02", "Speed_FA_FailSts 0 -> 1 during key off; KeySts stays 1, DTC still Not_Active");
+
+  _StartCapture();
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  testWaitForTimeout(WAIT_STEP2_MS);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 1);
+  testWaitForTimeout(OBSERVE_AFTER_MS);
+  _StopCapture();
+
+  _CheckConstant("TC_02", TRK_BODYCAN,   1);
+  _CheckConstant("TC_02", TRK_ACCESSCAN, 1);
+  _CheckConstant("TC_02", TRK_BHCAN,     1);
+  _CheckDtcStatus("TC_02", gDtcSpeedFa, DTC_NOT_ACTIVE);
+}
+
+// Frame 3: Speed_FA_FailSts = 0, wait 2.5 s
+testcase TC_03_FailStsReset_KeyStsConstant4_DtcActive()
+{
+  TestStep("TC_03", "Speed_FA_FailSts = 0; KeySts constant 4, DTC U1A2292 Active");
+
+  _StartCapture();
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  testWaitForTimeout(WAIT_STEP3_MS);
+  testWaitForTimeout(OBSERVE_AFTER_MS);
+  _StopCapture();
+
+  _CheckConstant("TC_03", TRK_BODYCAN,   4);
+  _CheckConstant("TC_03", TRK_ACCESSCAN, 4);
+  _CheckConstant("TC_03", TRK_BHCAN,     4);
+  _CheckDtcStatus("TC_03", gDtcSpeedFa, DTC_ACTIVE);
+}
+
+// Frame 4: NCM_EngineSts = 2
+testcase TC_04_EngineStsRun_KeyStsRises()
+{
+  TestStep("TC_04", "NCM_EngineSts = 2; KeySts rises 4 -> 12");
+
+  _StartCapture();
+  _WriteVar("si_sys_NCM_EngineSts", 2);
+  testWaitForTimeout(OBSERVE_AFTER_MS);
+  _StopCapture();
+
+  // F244: not found - C1CAN/C2CAN KeySts do not exist on F244 (source captured them in this step)
+  // _CheckEdges("TC_04", TRK_C1CAN, 1, 0, 0, 0, 12.0, 0.0, 4.0, 0.0);
+  // _CheckEdges("TC_04", TRK_C2CAN, 1, 0, 0, 0, 12.0, 0.0, 4.0, 0.0);
+  _CheckEdges("TC_04", TRK_BHCAN, 1, 0, 0, 0, 12.0, 0.0, 4.0, 0.0);
+  // Source checks U1A2291 = Active here (other steps use U1A2292).
+  _CheckDtcStatus("TC_04", gDtcSpeedFaAlt, DTC_ACTIVE);
+}
+
+// Frame 5: NCM_EngineSts = 0, Speed_FA_FailSts = 1
+testcase TC_05_EngineStsOff_KeyStsFalls_DtcPassive()
+{
+  TestStep("TC_05", "NCM_EngineSts = 0, FailSts = 1; KeySts falls 12 -> 4, DTC U1A2292 Passive");
+
+  _StartCapture();
+  _WriteVar("si_sys_NCM_EngineSts", 0);
+  _WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 1);
+  testWaitForTimeout(OBSERVE_AFTER_MS);
+  _StopCapture();
+
+  _CheckEdges("TC_05", TRK_BODYCAN, 0, 0, 1, 0, 12.0, 0.0, 4.0, 0.0);
+  // F244: not found - no C2 CAN on F244
+  // _CheckEdges("TC_05", TRK_C2CAN,   0, 0, 1, 0, 12.0, 0.0, 4.0, 0.0);
+  _CheckEdges("TC_05", TRK_BHCAN,   0, 0, 1, 0, 12.0, 0.0, 4.0, 0.0);
+  _CheckDtcStatus("TC_05", gDtcSpeedFa, DTC_PASSIVE);
+}
+
+// Frame 6: clear DTCs
+testcase TC_06_ClearAllDTCs_DtcNotActive()
+{
+  TestStep("TC_06", "Diag_ClearAllDTCs; DTC U1A2292 must be Not_Active");
+
+  _DiagClearAllDTCs("TC_06");
+  _CheckDtcStatus("TC_06", gDtcSpeedFa, DTC_NOT_ACTIVE);
+}
+
+/* ============================================================================
+ * Entry point (called by vTESTstudio / CANoe Test Module)
+ * ========================================================================== */
+
+void MainTest()
+{
+  testModuleTitle("TSH14489 TC_F040_DiagOf_BRAKE_FE3_Speed_FA_FailSts_During_KeyOFF");
+  testModuleDescription("Converted from dSPACE AutomationDesk sequence 0B02AF29-3ED3-42F4-A6B1-5F63974831D8");
+
+  _InitTrackers();
+
+  _Preconditions();
+
+  TC_01_KeyStsEdges_NoStimulus();
+  TC_02_FailStsSet_KeyStsConstant1();
+  TC_03_FailStsReset_KeyStsConstant4_DtcActive();
+  TC_04_EngineStsRun_KeyStsRises();
+  TC_05_EngineStsOff_KeyStsFalls_DtcPassive();
+  TC_06_ClearAllDTCs_DtcNotActive();
+
+  _Postconditions();
+}

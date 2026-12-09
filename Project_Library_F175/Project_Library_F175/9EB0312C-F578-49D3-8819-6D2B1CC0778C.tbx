@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TemplateBlock xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  SchemaVersion="1.9"><Block xsi:type = "MainLibrary.Serial" Name="u'XCP_Time_Difference_Between_Edges'" Author="u'dSPACE GmbH, Paderborn, Germany'" Description="u''" LibraryDescription="u'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1596525195.535" ModifyTime="1626507534.776" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{9EB0312C-F578-49D3-8819-6D2B1CC0778C}'" EnableMode="True" CollapsedState="True" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects><DOB xsi:type = "MainLibrary.String"  Name="u'Signal_1'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1596528435.876" ModifyTime="1626507488.695" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="u''" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSString"></DOB>
+<DOB xsi:type = "MainLibrary.String"  Name="u'Signal_2'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1596528436.307" ModifyTime="1626507488.695" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="u''" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSString"></DOB>
+<DOB xsi:type = "MainLibrary.Float"  Name="u'Delta_Zeit_Soll'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1596528437.107" ModifyTime="1626507488.695" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="0.0" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSFloat"></DOB>
+</DataObjects>
+<SubSystems></SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</TemplateBlock>

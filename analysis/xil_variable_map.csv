@@ -1,0 +1,127 @@
+xil_path,category,channel,message_or_group,direction,signal_or_leaf,dbc_or_area,used_in_blocks
+()://BusSystems/CAN/,other,,,,()://BusSystems/CAN/,,1
+()://BusSystems/CAN/C1_CAN/BCM_CODE_TRM_REQUEST/RX/MiniCrypt_Rnd_TRM_Rq,bus_signal_in_dbc,C1_CAN,BCM_CODE_TRM_REQUEST,RX,MiniCrypt_Rnd_TRM_Rq,MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA,bus_message_not_in_provided_dbc,C1_CAN,BRAKE_FE3,TX,NFR_Speed_FA,,1
+()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA_FailSts,bus_message_not_in_provided_dbc,C1_CAN,BRAKE_FE3,TX,NFR_Speed_FA_FailSts,,1
+()://BusSystems/CAN/C1_CAN/RFHUB1/TX/RFFuncReq,bus_signal_in_dbc,C1_CAN,RFHUB1,TX,RFFuncReq,1633724- F244_DBC_2025_10_31_BH_CAN.dbc;F244_DBC_2026_07_07_BODY_CAN.dbc;MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,3
+()://BusSystems/CAN/C1_CAN/STATUS_B_CAN/RX/KeySts,bus_signal_in_dbc,C1_CAN,STATUS_B_CAN,RX,KeySts,F244_DBC_2026_07_07_BODY_CAN.dbc;MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,4
+()://BusSystems/CAN/C1_CAN/STATUS_B_CAN/RX/PowerModeSts,bus_signal_in_dbc,C1_CAN,STATUS_B_CAN,RX,PowerModeSts,F244_DBC_2026_07_07_BODY_CAN.dbc;MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/STATUS_B_CAN/RX/TrunkSts,bus_signal_in_dbc,C1_CAN,STATUS_B_CAN,RX,TrunkSts,F244_DBC_2026_07_07_BODY_CAN.dbc;MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/EngineSts,bus_message_not_in_provided_dbc,C1_CAN,STATUS_C_NCM2,TX,EngineSts,,1
+()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/StopStartSts,bus_message_not_in_provided_dbc,C1_CAN,STATUS_C_NCM2,TX,StopStartSts,,1
+()://BusSystems/CAN/C1_CAN/STATUS_C_NGE/TX/STATUS_C_NGE_Enable,bus_helper,C1_CAN,STATUS_C_NGE,TX,STATUS_C_NGE_Enable,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/STATUS_C_RWS/TX/STATUS_C_RWS_Enable,bus_helper,C1_CAN,STATUS_C_RWS,TX,STATUS_C_RWS_Enable,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/STATUS_DOORS/RX/STS_DRS_VPSLockValidData,bus_signal_in_dbc,C1_CAN,STATUS_DOORS,RX,STS_DRS_VPSLockValidData,1633724- F244_DBC_2025_10_31_BH_CAN.dbc;F244_DBC_2026_07_07_BODY_CAN.dbc;MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,3
+()://BusSystems/CAN/C1_CAN/TRM_CODE_RESPONSE/TX/MiniCryptGCode_TRM_Rsp,bus_signal_in_dbc,C1_CAN,TRM_CODE_RESPONSE,TX,MiniCryptGCode_TRM_Rsp,MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_1,bus_message_not_in_provided_dbc,C1_CAN,UDS_DIAG_REQ_FUNC,TX,TPDU_UDSFUNC_1,,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_2,bus_message_not_in_provided_dbc,C1_CAN,UDS_DIAG_REQ_FUNC,TX,TPDU_UDSFUNC_2,,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_3,bus_message_not_in_provided_dbc,C1_CAN,UDS_DIAG_REQ_FUNC,TX,TPDU_UDSFUNC_3,,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_CycleTime,bus_helper,C1_CAN,UDS_DIAG_REQ_FUNC,TX,UDS_DIAG_REQ_FUNC_CycleTime,,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_Enable,bus_helper,C1_CAN,UDS_DIAG_REQ_FUNC,TX,UDS_DIAG_REQ_FUNC_Enable,,1
+()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_PeriodicalOn,bus_helper,C1_CAN,UDS_DIAG_REQ_FUNC,TX,UDS_DIAG_REQ_FUNC_PeriodicalOn,,1
+()://BusSystems/CAN/C1_CAN/VEHSTAT/RX/HazardLightSts,bus_message_not_in_provided_dbc,C1_CAN,VEHSTAT,RX,HazardLightSts,,1
+()://BusSystems/CAN/C1_CAN/WAKE_C_NAB/TX/WakeReq_NAB,bus_signal_in_dbc,C1_CAN,WAKE_C_NAB,TX,WakeReq_NAB,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/WAKE_C_NCM/TX/WakeReq_NCM,bus_message_not_in_provided_dbc,C1_CAN,WAKE_C_NCM,TX,WakeReq_NCM,,1
+()://BusSystems/CAN/C1_CAN/WAKE_C_NFR/TX/WakeReq_NFR,bus_message_not_in_provided_dbc,C1_CAN,WAKE_C_NFR,TX,WakeReq_NFR,,1
+()://BusSystems/CAN/C1_CAN/WAKE_C_NPE/TX/WakeReq_NPE,bus_signal_in_dbc,C1_CAN,WAKE_C_NPE,TX,WakeReq_NPE,MODIFIED_F244_DBC_2024_10_04_ACCESS_CAN.dbc,1
+()://BusSystems/CAN/C1_CAN/WAKE_C_NTP/TX/WakeReq_NTP,bus_signal_in_dbc,C1_CAN,WAKE_C_NTP,TX,WakeReq_NTP,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C2_CAN/STATUS_C_LCU/TX/Left_TI_Feedback,bus_signal_in_dbc,C2_CAN,STATUS_C_LCU,TX,Left_TI_Feedback,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C2_CAN/STATUS_C_LCU/TX/Right_TI_Feedback,bus_signal_in_dbc,C2_CAN,STATUS_C_LCU,TX,Right_TI_Feedback,F244_DBC_2026_07_07_BODY_CAN.dbc,1
+()://BusSystems/CAN/C2_CAN/WAKE_C_ADC/TX/WakeReq_ADC,bus_message_not_in_provided_dbc,C2_CAN,WAKE_C_ADC,TX,WakeReq_ADC,,1
+()://BusSystems/CAN/C2_CAN/WAKE_C_ASM/TX/WakeReq_ASM,bus_message_not_in_provided_dbc,C2_CAN,WAKE_C_ASM,TX,WakeReq_ASM,,1
+()://BusSystems/CAN/C2_CAN/WAKE_C_CDC/TX/WakeReq_CDC,bus_message_not_in_provided_dbc,C2_CAN,WAKE_C_CDC,TX,WakeReq_CDC,,1
+()://BusSystems/CAN/CAN/EXTERNAL_LIGHTS/RX/LHFTurnLightFailSts,bus_signal_in_dbc,CAN,EXTERNAL_LIGHTS,RX,LHFTurnLightFailSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/EXTERNAL_LIGHTS/RX/LHRTurnLightFailSts,bus_signal_in_dbc,CAN,EXTERNAL_LIGHTS,RX,LHRTurnLightFailSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/EXTERNAL_LIGHTS/RX/RHFTurnLightFailSts,bus_signal_in_dbc,CAN,EXTERNAL_LIGHTS,RX,RHFTurnLightFailSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/EXTERNAL_LIGHTS/RX/RHRTurnLightFailSts,bus_signal_in_dbc,CAN,EXTERNAL_LIGHTS,RX,RHRTurnLightFailSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NPS_INFO/TX/ParkingLightsCommand,bus_message_in_dbc_signal_missing,CAN,NPS_INFO,TX,ParkingLightsCommand,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELL/TX/ActiveLoadSlave_ELL,bus_signal_in_dbc,CAN,NWM_ELL,TX,ActiveLoadSlave_ELL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELL/TX/NWM_ELL_Enable,bus_helper,CAN,NWM_ELL,TX,NWM_ELL_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELL/TX/SystemStatus_ELL,bus_signal_in_dbc,CAN,NWM_ELL,TX,SystemStatus_ELL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELR/TX/ActiveLoadSlave_ELR,bus_signal_in_dbc,CAN,NWM_ELR,TX,ActiveLoadSlave_ELR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELR/TX/NWM_ELR_Enable,bus_helper,CAN,NWM_ELR,TX,NWM_ELR_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ELR/TX/SystemStatus_ELR,bus_signal_in_dbc,CAN,NWM_ELR,TX,SystemStatus_ELR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERL/TX/ActiveLoadSlave_ERL,bus_signal_in_dbc,CAN,NWM_ERL,TX,ActiveLoadSlave_ERL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERL/TX/NWM_ERL_Enable,bus_helper,CAN,NWM_ERL,TX,NWM_ERL_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERL/TX/SystemStatus_ERL,bus_signal_in_dbc,CAN,NWM_ERL,TX,SystemStatus_ERL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERR/TX/ActiveLoadSlave_ERR,bus_signal_in_dbc,CAN,NWM_ERR,TX,ActiveLoadSlave_ERR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERR/TX/NWM_ERR_Enable,bus_helper,CAN,NWM_ERR,TX,NWM_ERR_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_ERR/TX/SystemStatus_ERR,bus_signal_in_dbc,CAN,NWM_ERR,TX,SystemStatus_ERR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_HUD/TX/ActiveLoadSlave,bus_message_not_in_provided_dbc,CAN,NWM_HUD,TX,ActiveLoadSlave,,1
+()://BusSystems/CAN/CAN/NWM_HUD/TX/NWM_HUD_Enable,bus_helper,CAN,NWM_HUD,TX,NWM_HUD_Enable,,1
+()://BusSystems/CAN/CAN/NWM_HUD/TX/SystemStatus,bus_message_not_in_provided_dbc,CAN,NWM_HUD,TX,SystemStatus,,1
+()://BusSystems/CAN/CAN/NWM_LBSS/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_LBSS,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_LBSS/TX/NWM_LBSS_Enable,bus_helper,CAN,NWM_LBSS,TX,NWM_LBSS_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_LBSS/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_LBSS,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_MKF/TX/ActiveLoadSlave_MKF,bus_message_not_in_provided_dbc,CAN,NWM_MKF,TX,ActiveLoadSlave_MKF,,1
+()://BusSystems/CAN/CAN/NWM_MKF/TX/NWM_MKF_Enable,bus_helper,CAN,NWM_MKF,TX,NWM_MKF_Enable,,1
+()://BusSystems/CAN/CAN/NWM_MKF/TX/SystemStatus_MKF,bus_message_not_in_provided_dbc,CAN,NWM_MKF,TX,SystemStatus_MKF,,1
+()://BusSystems/CAN/CAN/NWM_MKR/TX/ActiveLoadSlave_MKR,bus_message_not_in_provided_dbc,CAN,NWM_MKR,TX,ActiveLoadSlave_MKR,,1
+()://BusSystems/CAN/CAN/NWM_MKR/TX/NWM_MKR_Enable,bus_helper,CAN,NWM_MKR,TX,NWM_MKR_Enable,,1
+()://BusSystems/CAN/CAN/NWM_MKR/TX/SystemStatus_MKR,bus_message_not_in_provided_dbc,CAN,NWM_MKR,TX,SystemStatus_MKR,,1
+()://BusSystems/CAN/CAN/NWM_NAG/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NAG,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NAG/TX/NWM_NAG_Enable,bus_helper,CAN,NWM_NAG,TX,NWM_NAG_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NAG/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NAG,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NAP/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NAP,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NAP/TX/NWM_NAP_Enable,bus_helper,CAN,NWM_NAP,TX,NWM_NAP_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NAP/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NAP,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NBC/RX/SystemCommand,bus_signal_in_dbc,CAN,NWM_NBC,RX,SystemCommand,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NCL/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NCL,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NCL/TX/NWM_NCL_Enable,bus_helper,CAN,NWM_NCL,TX,NWM_NCL_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NCL/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NCL,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NCP/TX/NWM_NCP_Enable,bus_helper,CAN,NWM_NCP,TX,NWM_NCP_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NDR/TX/NWM_NDR_Enable,bus_helper,CAN,NWM_NDR,TX,NWM_NDR_Enable,,1
+()://BusSystems/CAN/CAN/NWM_NIT/TX/ActiveLoadSlave,bus_message_not_in_provided_dbc,CAN,NWM_NIT,TX,ActiveLoadSlave,,1
+()://BusSystems/CAN/CAN/NWM_NIT/TX/NWM_NIT_Enable,bus_helper,CAN,NWM_NIT,TX,NWM_NIT_Enable,,1
+()://BusSystems/CAN/CAN/NWM_NIT/TX/SystemStatus,bus_message_not_in_provided_dbc,CAN,NWM_NIT,TX,SystemStatus,,1
+()://BusSystems/CAN/CAN/NWM_NPS/TX/ActiveLoadSlave,bus_message_not_in_provided_dbc,CAN,NWM_NPS,TX,ActiveLoadSlave,,1
+()://BusSystems/CAN/CAN/NWM_NPS/TX/NWM_NPS_Enable,bus_helper,CAN,NWM_NPS,TX,NWM_NPS_Enable,,1
+()://BusSystems/CAN/CAN/NWM_NPS/TX/SystemStatus,bus_message_not_in_provided_dbc,CAN,NWM_NPS,TX,SystemStatus,,1
+()://BusSystems/CAN/CAN/NWM_NQS/TX/ActiveLoadSlave,bus_message_not_in_provided_dbc,CAN,NWM_NQS,TX,ActiveLoadSlave,,1
+()://BusSystems/CAN/CAN/NWM_NQS/TX/NWM_NQS_Enable,bus_helper,CAN,NWM_NQS,TX,NWM_NQS_Enable,,1
+()://BusSystems/CAN/CAN/NWM_NQS/TX/SystemStatus,bus_message_not_in_provided_dbc,CAN,NWM_NQS,TX,SystemStatus,,1
+()://BusSystems/CAN/CAN/NWM_NSP/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NSP,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NSP/TX/NWM_NSP_Enable,bus_helper,CAN,NWM_NSP,TX,NWM_NSP_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NSP/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NSP,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NSW/TX/ActiveLoadSlave_NSW,bus_message_not_in_provided_dbc,CAN,NWM_NSW,TX,ActiveLoadSlave_NSW,,1
+()://BusSystems/CAN/CAN/NWM_NSW/TX/NWM_NSW_Enable,bus_helper,CAN,NWM_NSW,TX,NWM_NSW_Enable,,1
+()://BusSystems/CAN/CAN/NWM_NSW/TX/SystemStatus_NSW,bus_message_not_in_provided_dbc,CAN,NWM_NSW,TX,SystemStatus_NSW,,1
+()://BusSystems/CAN/CAN/NWM_NVB_PLG/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NVB_PLG,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NVB_PLG/TX/NWM_NVB_PLG_Enable,bus_helper,CAN,NWM_NVB_PLG,TX,NWM_NVB_PLG_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NVB_PLG/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NVB_PLG,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NVO/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_NVO,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NVO/TX/NWM_NVO_Enable,bus_helper,CAN,NWM_NVO,TX,NWM_NVO_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_NVO/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_NVO,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_PIP/TX/ActiveLoadSlave,bus_message_not_in_provided_dbc,CAN,NWM_PIP,TX,ActiveLoadSlave,,1
+()://BusSystems/CAN/CAN/NWM_PIP/TX/NWM_PIP_Enable,bus_helper,CAN,NWM_PIP,TX,NWM_PIP_Enable,,1
+()://BusSystems/CAN/CAN/NWM_PIP/TX/SystemStatus,bus_message_not_in_provided_dbc,CAN,NWM_PIP,TX,SystemStatus,,1
+()://BusSystems/CAN/CAN/NWM_RBSS/TX/ActiveLoadSlave,bus_signal_in_dbc,CAN,NWM_RBSS,TX,ActiveLoadSlave,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RBSS/TX/NWM_RBSS_Enable,bus_helper,CAN,NWM_RBSS,TX,NWM_RBSS_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RBSS/TX/SystemStatus,bus_signal_in_dbc,CAN,NWM_RBSS,TX,SystemStatus,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSL/TX/ActiveLoadSlave_RSL,bus_signal_in_dbc,CAN,NWM_RSL,TX,ActiveLoadSlave_RSL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSL/TX/NWM_RSL_Enable,bus_helper,CAN,NWM_RSL,TX,NWM_RSL_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSL/TX/SystemStatus_RSL,bus_signal_in_dbc,CAN,NWM_RSL,TX,SystemStatus_RSL,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSR/TX/ActiveLoadSlave_RSR,bus_signal_in_dbc,CAN,NWM_RSR,TX,ActiveLoadSlave_RSR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSR/TX/NWM_RSR_Enable,bus_helper,CAN,NWM_RSR,TX,NWM_RSR_Enable,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/NWM_RSR/TX/SystemStatus_RSR,bus_signal_in_dbc,CAN,NWM_RSR,TX,SystemStatus_RSR,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/STATUS_ELL/TX/STS_LH_DoorStatus,bus_message_not_in_provided_dbc,CAN,STATUS_ELL,TX,STS_LH_DoorStatus,,3
+()://BusSystems/CAN/CAN/STATUS_ELL/TX/STS_LH_Latch,bus_message_not_in_provided_dbc,CAN,STATUS_ELL,TX,STS_LH_Latch,,3
+()://BusSystems/CAN/CAN/STATUS_ELR/TX/STS_RH_DoorStatus,bus_message_not_in_provided_dbc,CAN,STATUS_ELR,TX,STS_RH_DoorStatus,,3
+()://BusSystems/CAN/CAN/STATUS_ELR/TX/STS_RH_Latch,bus_message_not_in_provided_dbc,CAN,STATUS_ELR,TX,STS_RH_Latch,,3
+()://BusSystems/CAN/CAN/STATUS_ERL/TX/STS_LV_DoorStatus,bus_message_not_in_provided_dbc,CAN,STATUS_ERL,TX,STS_LV_DoorStatus,,3
+()://BusSystems/CAN/CAN/STATUS_ERL/TX/STS_LV_Latch,bus_message_not_in_provided_dbc,CAN,STATUS_ERL,TX,STS_LV_Latch,,3
+()://BusSystems/CAN/CAN/STATUS_ERR/TX/STS_RV_DoorStatus,bus_message_not_in_provided_dbc,CAN,STATUS_ERR,TX,STS_RV_DoorStatus,,3
+()://BusSystems/CAN/CAN/STATUS_ERR/TX/STS_RV_Latch,bus_message_not_in_provided_dbc,CAN,STATUS_ERR,TX,STS_RV_Latch,,3
+()://BusSystems/CAN/CAN/STATUS_NBC_2/RX/PowerModeSts,bus_signal_in_dbc,CAN,STATUS_NBC_2,RX,PowerModeSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/STATUS_NVO/TX/LChangeLaneSts,bus_signal_in_dbc,CAN,STATUS_NVO,TX,LChangeLaneSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://BusSystems/CAN/CAN/STATUS_NVO/TX/RChangeLaneSts,bus_signal_in_dbc,CAN,STATUS_NVO,TX,RChangeLaneSts,1633724- F244_DBC_2025_10_31_BH_CAN.dbc,1
+()://Model Root/IOUserInterface/BCM/Aussenlicht_Heck/C41_trunk_power_striker_extended_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/Aussenlicht_Heck,,C41_trunk_power_striker_extended_switch/Control/Value,Aussenlicht_Heck,3
+()://Model Root/IOUserInterface/BCM/Blinker_Warnblinker/C42_hazard_lights_on_request_button/Control/Value,hil_io_model,,IOUserInterface/BCM/Blinker_Warnblinker,,C42_hazard_lights_on_request_button/Control/Value,Blinker_Warnblinker,2
+()://Model Root/IOUserInterface/BCM/Cockpittaster/C34_force_inertial_status_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/Cockpittaster,,C34_force_inertial_status_switch/Control/Value,Cockpittaster,1
+()://Model Root/IOUserInterface/BCM/Cockpittaster/C59_security_pawl_insertion_status_signal/Control/Value,hil_io_model,,IOUserInterface/BCM/Cockpittaster,,C59_security_pawl_insertion_status_signal/Control/Value,Cockpittaster,1
+()://Model Root/IOUserInterface/BCM/Gangwahl/P_Verriegelt@S_State/Control/Value,hil_io_model,,IOUserInterface/BCM/Gangwahl,,P_Verriegelt@S_State/Control/Value,Gangwahl,3
+()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A44_Terminal_15_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/Klemmensteuerung,,A44_Terminal_15_switch/Control/Value,Klemmensteuerung,1
+()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A47_Terminal_15_redundant_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/Klemmensteuerung,,A47_Terminal_15_redundant_switch/Control/Value,Klemmensteuerung,1
+()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A54_Terminal_S_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/Klemmensteuerung,,A54_Terminal_S_switch/Control/Value,Klemmensteuerung,1
+()://Model Root/IOUserInterface/BCM/ZV_DWA/A49_trunk_latch_ajar_switch/Control/Value,hil_io_model,,IOUserInterface/BCM/ZV_DWA,,A49_trunk_latch_ajar_switch/Control/Value,ZV_DWA,3
+()://Model Root/IOUserInterface/BCM/ZV_DWA/A53_trunk_opening_request_internal_button/Control/Value,hil_io_model,,IOUserInterface/BCM/ZV_DWA,,A53_trunk_opening_request_internal_button/Control/Value,ZV_DWA,1

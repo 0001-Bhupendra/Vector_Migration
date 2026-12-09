@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Proxy_Parameter'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1596525569.193" ModifyTime="1627367802.786" _CustomAttributes="{}" Guid="u'{B1A0307D-D89D-470B-BD65-200D01FE80F3}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "F0A9EFF5-B140-4002-9B88-78CC10101407.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "902915C8-8D5B-4858-B70D-ED01857DF1CC.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

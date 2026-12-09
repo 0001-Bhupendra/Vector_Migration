@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Immobilizer_Evaluation'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1619079724.363" ModifyTime="1626507534.782" _CustomAttributes="{}" Guid="u'{83856F88-B35C-4F0B-92C1-1029910EC6A5}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "7EACEC93-CF81-4687-93D3-282B7EAED883.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

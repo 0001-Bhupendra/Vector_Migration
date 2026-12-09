@@ -1,0 +1,365 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Sampler.cin - signal capture and evaluation
+ * ----------------------------------------------------------------------------
+ * Replacement for the dSPACE capture/evaluation blocks:
+ *   F175_Capture_Initalize / BCM_BEG_F175_Capturing_TestBlock   -> F175_TrkAdd / F175_CaptureStart / F175_CaptureStop
+ *   Signal_is_Constant, XCP_Signal_is_Constant                   -> F175_CheckConstant
+ *   Raising_n_Falling_EdgeCounts_and_Max_Min_Values              -> F175_CheckEdges
+ *   Impulse_Value_and_Duration_Measurement                       -> F175_CheckImpulse
+ *   Blinking_Duration_n_Amplitudes                               -> F175_CheckBlinking
+ *   Time_Difference_Between_Edges                                -> F175_CheckEdgeDelta
+ *
+ * The capture polls system variables with a timer, so timing resolution equals
+ * the sample period (default 10 ms). Signals sampled this way include XCP
+ * measurements once those are bound to system variables (XCP device in CANoe).
+ * For microsecond-exact timing evaluate bus timestamps instead (on message).
+ *
+ * Timers are cancelled in F175_Lib.cin ("on stopMeasurement"); do not define a
+ * second handler in the test module, put extra cleanup in F175_UserCleanup().
+ */
+
+variables
+{
+  msTimer gF175SampleTimer;
+  int     gF175Capturing   = 0;
+  int     gF175SamplePeriodMs = 10;
+  double  gF175CaptureT0   = 0;
+  int     gF175TrkCount    = 0;
+
+  // NOTE: array sizes are literals on purpose: 16 trackers, 32 stored edges each.
+  struct F175Trk
+  {
+    char   name[64];
+    double threshold;     // binary level used for edge timestamps
+    double last;
+    double minVal;
+    double maxVal;
+    int    rising;        // number of value increases
+    int    falling;       // number of value decreases
+    long   samples;
+    int    binState;
+    int    nPos;          // stored rising edge (threshold) timestamps
+    int    nNeg;          // stored falling edge (threshold) timestamps
+    double tPos[32];      // seconds since capture start
+    double tNeg[32];
+  };
+  struct F175Trk gF175Trk[16];
+}
+
+on timer gF175SampleTimer
+{
+  int i;
+  double t;
+
+  if (gF175Capturing)
+  {
+    t = timeNowFloat() - gF175CaptureT0;
+    for (i = 0; i < gF175TrkCount; i++)
+    {
+      _SampleTrk(i, t);
+    }
+    setTimer(gF175SampleTimer, gF175SamplePeriodMs);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Tracker handling
+ * ------------------------------------------------------------------------ */
+
+void F175_TrkClear()
+{
+  gF175TrkCount = 0;
+}
+
+// Register a variable of namespace gF175NsHil. Returns the tracker index or -1.
+int F175_TrkAdd(char name[], double threshold)
+{
+  int i;
+
+  if (gF175TrkCount >= 16)
+  {
+    testStepFail("F175", "F175_TrkAdd: tracker table full (16)");
+    return -1;
+  }
+  i = gF175TrkCount;
+  snprintf(gF175Trk[i].name, elcount(gF175Trk[i].name), "%s", name);
+  gF175Trk[i].threshold = threshold;
+  gF175TrkCount++;
+  return i;
+}
+
+void _ResetTrk(int i)
+{
+  gF175Trk[i].last     = 0;
+  gF175Trk[i].minVal   = 0;
+  gF175Trk[i].maxVal   = 0;
+  gF175Trk[i].rising   = 0;
+  gF175Trk[i].falling  = 0;
+  gF175Trk[i].samples  = 0;
+  gF175Trk[i].binState = 0;
+  gF175Trk[i].nPos     = 0;
+  gF175Trk[i].nNeg     = 0;
+}
+
+void _SampleTrk(int i, double t)
+{
+  double v;
+  int    b;
+
+  v = F175_ReadVar(gF175Trk[i].name);
+  b = (v > gF175Trk[i].threshold);
+
+  if (gF175Trk[i].samples == 0)
+  {
+    gF175Trk[i].minVal   = v;
+    gF175Trk[i].maxVal   = v;
+    gF175Trk[i].binState = b;
+  }
+  else
+  {
+    if (v < gF175Trk[i].minVal) gF175Trk[i].minVal = v;
+    if (v > gF175Trk[i].maxVal) gF175Trk[i].maxVal = v;
+    if (v > gF175Trk[i].last)        gF175Trk[i].rising++;
+    else if (v < gF175Trk[i].last)   gF175Trk[i].falling++;
+
+    if (b != gF175Trk[i].binState)
+    {
+      if (b)
+      {
+        if (gF175Trk[i].nPos < 32) { gF175Trk[i].tPos[gF175Trk[i].nPos] = t; gF175Trk[i].nPos++; }
+      }
+      else
+      {
+        if (gF175Trk[i].nNeg < 32) { gF175Trk[i].tNeg[gF175Trk[i].nNeg] = t; gF175Trk[i].nNeg++; }
+      }
+      gF175Trk[i].binState = b;
+    }
+  }
+  gF175Trk[i].last = v;
+  gF175Trk[i].samples++;
+}
+
+// Start sampling all registered trackers (first sample is taken immediately).
+void F175_CaptureStart(int periodMs)
+{
+  int i;
+
+  if (periodMs <= 0) periodMs = F175_SAMPLE_MS;
+  gF175SamplePeriodMs = periodMs;
+  gF175CaptureT0 = timeNowFloat();
+  for (i = 0; i < gF175TrkCount; i++)
+  {
+    _ResetTrk(i);
+    _SampleTrk(i, 0);
+  }
+  gF175Capturing = 1;
+  setTimer(gF175SampleTimer, gF175SamplePeriodMs);
+}
+
+void F175_CaptureStop()
+{
+  gF175Capturing = 0;
+  cancelTimer(gF175SampleTimer);
+}
+
+/* ---------------------------------------------------------------------------
+ * Evaluations
+ * ------------------------------------------------------------------------ */
+
+// Signal_is_Constant
+void F175_CheckConstant(char tc[], int idx, double expected, double tol)
+{
+  if (idx < 0 || idx >= gF175TrkCount)
+  {
+    testStepFail(tc, "F175_CheckConstant: invalid tracker index %d", idx);
+    return;
+  }
+  if (gF175Trk[idx].samples > 0
+      && F175_InTol(gF175Trk[idx].minVal, expected, tol)
+      && F175_InTol(gF175Trk[idx].maxVal, expected, tol))
+    testStepPass(tc, "%s constant at %f", gF175Trk[idx].name, expected);
+  else
+    testStepFail(tc, "%s expected constant %f, got min %f max %f (%d samples)",
+                 gF175Trk[idx].name, expected, gF175Trk[idx].minVal, gF175Trk[idx].maxVal, gF175Trk[idx].samples);
+}
+
+// Raising_n_Falling_EdgeCounts_and_Max_Min_Values
+void F175_CheckEdges(char tc[], int idx,
+                     int nRise, int tolRise, int nFall, int tolFall,
+                     double maxV, double tolMax, double minV, double tolMin)
+{
+  int ok;
+
+  if (idx < 0 || idx >= gF175TrkCount)
+  {
+    testStepFail(tc, "F175_CheckEdges: invalid tracker index %d", idx);
+    return;
+  }
+  ok = (gF175Trk[idx].samples > 0);
+  if (gF175Trk[idx].rising  < nRise - tolRise || gF175Trk[idx].rising  > nRise + tolRise) ok = 0;
+  if (gF175Trk[idx].falling < nFall - tolFall || gF175Trk[idx].falling > nFall + tolFall) ok = 0;
+  if (!F175_InTol(gF175Trk[idx].maxVal, maxV, tolMax)) ok = 0;
+  if (!F175_InTol(gF175Trk[idx].minVal, minV, tolMin)) ok = 0;
+
+  if (ok)
+    testStepPass(tc, "%s rising=%d falling=%d max=%f min=%f",
+                 gF175Trk[idx].name, gF175Trk[idx].rising, gF175Trk[idx].falling,
+                 gF175Trk[idx].maxVal, gF175Trk[idx].minVal);
+  else
+    testStepFail(tc, "%s expected rising=%d falling=%d max=%f min=%f, got rising=%d falling=%d max=%f min=%f",
+                 gF175Trk[idx].name, nRise, nFall, maxV, minV,
+                 gF175Trk[idx].rising, gF175Trk[idx].falling,
+                 gF175Trk[idx].maxVal, gF175Trk[idx].minVal);
+}
+
+// Impulse_Value_and_Duration_Measurement: first pulse (rising -> next falling).
+void F175_CheckImpulse(char tc[], int idx, double highValue, double tolValue,
+                       double durationS, double tolS)
+{
+  int    k;
+  double tUp;
+  double tDown;
+  double width;
+
+  if (idx < 0 || idx >= gF175TrkCount)
+  {
+    testStepFail(tc, "F175_CheckImpulse: invalid tracker index %d", idx);
+    return;
+  }
+  if (gF175Trk[idx].nPos < 1)
+  {
+    testStepFail(tc, "%s: no rising edge found", gF175Trk[idx].name);
+    return;
+  }
+  tUp = gF175Trk[idx].tPos[0];
+  tDown = -1;
+  for (k = 0; k < gF175Trk[idx].nNeg; k++)
+  {
+    if (gF175Trk[idx].tNeg[k] > tUp) { tDown = gF175Trk[idx].tNeg[k]; break; }
+  }
+  if (tDown < 0)
+  {
+    testStepFail(tc, "%s: no falling edge after the impulse", gF175Trk[idx].name);
+    return;
+  }
+  width = tDown - tUp;
+  if (F175_InTol(width, durationS, tolS) && F175_InTol(gF175Trk[idx].maxVal, highValue, tolValue))
+    testStepPass(tc, "%s impulse %f s (expected %f +/- %f), max %f", gF175Trk[idx].name, width, durationS, tolS, gF175Trk[idx].maxVal);
+  else
+    testStepFail(tc, "%s impulse %f s (expected %f +/- %f), max %f (expected %f +/- %f)",
+                 gF175Trk[idx].name, width, durationS, tolS, gF175Trk[idx].maxVal, highValue, tolValue);
+}
+
+// Blinking_Duration_n_Amplitudes: average high / low time inside [fromS, toS]
+// (fromS == toS == 0 -> whole capture). tolPercent applies to both times.
+void F175_CheckBlinking(char tc[], int idx, double lowS, double highS,
+                        double tolPercent, double fromS, double toS)
+{
+  int    k;
+  int    m;
+  int    nHigh;
+  int    nLow;
+  double sumHigh;
+  double sumLow;
+  double avgHigh;
+  double avgLow;
+  double t0;
+  double t1;
+
+  if (idx < 0 || idx >= gF175TrkCount)
+  {
+    testStepFail(tc, "F175_CheckBlinking: invalid tracker index %d", idx);
+    return;
+  }
+  t0 = fromS;
+  t1 = toS;
+  if (t0 == 0 && t1 == 0) t1 = 1.0e9;
+
+  nHigh = 0; nLow = 0; sumHigh = 0; sumLow = 0;
+
+  for (k = 0; k < gF175Trk[idx].nPos; k++)            // high time: rising -> next falling
+  {
+    if (gF175Trk[idx].tPos[k] < t0) continue;
+    for (m = 0; m < gF175Trk[idx].nNeg; m++)
+    {
+      if (gF175Trk[idx].tNeg[m] > gF175Trk[idx].tPos[k])
+      {
+        if (gF175Trk[idx].tNeg[m] <= t1) { sumHigh += gF175Trk[idx].tNeg[m] - gF175Trk[idx].tPos[k]; nHigh++; }
+        break;
+      }
+    }
+  }
+  for (k = 0; k < gF175Trk[idx].nNeg; k++)            // low time: falling -> next rising
+  {
+    if (gF175Trk[idx].tNeg[k] < t0) continue;
+    for (m = 0; m < gF175Trk[idx].nPos; m++)
+    {
+      if (gF175Trk[idx].tPos[m] > gF175Trk[idx].tNeg[k])
+      {
+        if (gF175Trk[idx].tPos[m] <= t1) { sumLow += gF175Trk[idx].tPos[m] - gF175Trk[idx].tNeg[k]; nLow++; }
+        break;
+      }
+    }
+  }
+
+  if (nHigh == 0 || nLow == 0)
+  {
+    testStepFail(tc, "%s: not enough blink periods (high=%d low=%d)", gF175Trk[idx].name, nHigh, nLow);
+    return;
+  }
+  avgHigh = sumHigh / nHigh;
+  avgLow  = sumLow / nLow;
+
+  if (F175_InTol(avgHigh, highS, highS * tolPercent / 100.0) && F175_InTol(avgLow, lowS, lowS * tolPercent / 100.0))
+    testStepPass(tc, "%s blinking high %f s (exp %f), low %f s (exp %f), n=%d/%d",
+                 gF175Trk[idx].name, avgHigh, highS, avgLow, lowS, nHigh, nLow);
+  else
+    testStepFail(tc, "%s blinking high %f s (exp %f), low %f s (exp %f) tol %f%%, n=%d/%d",
+                 gF175Trk[idx].name, avgHigh, highS, avgLow, lowS, tolPercent, nHigh, nLow);
+}
+
+// Time of the n-th edge of a tracker. code > 0: n-th rising, code < 0: n-th falling (1-based).
+// Returns -1 if the edge does not exist.
+double _EdgeTime(int idx, int code)
+{
+  int n;
+
+  if (code > 0)
+  {
+    n = code - 1;
+    if (n < gF175Trk[idx].nPos) return gF175Trk[idx].tPos[n];
+  }
+  else if (code < 0)
+  {
+    n = -code - 1;
+    if (n < gF175Trk[idx].nNeg) return gF175Trk[idx].tNeg[n];
+  }
+  return -1;
+}
+
+// Time_Difference_Between_Edges: delta = t(B,edgeB) - t(A,edgeA)
+void F175_CheckEdgeDelta(char tc[], int idxA, int edgeA, int idxB, int edgeB,
+                         double expectedS, double tolS)
+{
+  double ta;
+  double tb;
+
+  if (idxA < 0 || idxA >= gF175TrkCount || idxB < 0 || idxB >= gF175TrkCount || edgeA == 0 || edgeB == 0)
+  {
+    testStepFail(tc, "F175_CheckEdgeDelta: invalid parameters");
+    return;
+  }
+  ta = _EdgeTime(idxA, edgeA);
+  tb = _EdgeTime(idxB, edgeB);
+  if (ta < 0 || tb < 0)
+  {
+    testStepFail(tc, "Edge not found (A %s edge %d: %f, B %s edge %d: %f)",
+                 gF175Trk[idxA].name, edgeA, ta, gF175Trk[idxB].name, edgeB, tb);
+    return;
+  }
+  if (F175_InTol(tb - ta, expectedS, tolS))
+    testStepPass(tc, "Delta %s -> %s = %f s (expected %f +/- %f)", gF175Trk[idxA].name, gF175Trk[idxB].name, tb - ta, expectedS, tolS);
+  else
+    testStepFail(tc, "Delta %s -> %s = %f s (expected %f +/- %f)", gF175Trk[idxA].name, gF175Trk[idxB].name, tb - ta, expectedS, tolS);
+}

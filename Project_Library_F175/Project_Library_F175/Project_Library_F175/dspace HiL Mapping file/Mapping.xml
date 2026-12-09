@@ -1,0 +1,314 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.asam.net/XILAPI/Mapping/1.0">
+  <FrameworkLabelList>
+    <FrameworkLabel Id="si_sys_HW_RearCompartment_switch_SA" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+	<FrameworkLabel Id="si_sys_HW_RearCompartment_switch_DF" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_TcSen_bTerm15_1" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_TcSen_bTerm15_2" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_TcSen_bTermS" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_NPS_ParkingLightsCommand" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_NCM_StopStartSts" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_NCM_EngineSts" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_NFR_NFR_Speed_FA" Type="StringVariable">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_NFR_NFR_Speed_FA_FailSts" Type="StringVariable">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_C1CAN_BRAKE_FE3_Enable" Type="StringVariable">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="si_sys_C1CAN_STATUS_C_NCM2_Enable" Type="StringVariable">
+      <CustomProperties>
+        <Entry key="VariableType" value="Parameter" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="so_sys_F040_KeySts_C1CAN" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Measurement" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="so_sys_F040_KeySts_C2CAN" Type="StringVariable">
+      <CustomProperties>
+        <Entry key="VariableType" value="Measurement" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="so_sys_F040_KeySts_BHCAN" Type="StringVariable" Description="">
+      <CustomProperties>
+        <Entry key="VariableType" value="Measurement" />
+        <Entry key="InitOnly" value="False" />
+      </CustomProperties>
+    </FrameworkLabel>
+    <FrameworkLabel Id="" Type="StringVariable">
+      <CustomProperties />
+    </FrameworkLabel>
+  </FrameworkLabelList>
+  <TestbenchLabelList PortId="Port4" />
+  <TestbenchLabelList PortId="Port5">
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA_FailSts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/BRAKE_FE3_Enable">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C2_CAN/STATUS_B_CAN/RX/KeySts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/CAN/NPS_INFO/TX/ParkingLightsCommand">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/StopStartSts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/EngineSts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/CAN/STATUS_NBC/RX/KeySts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A54_Terminal_S_switch/Control/Value">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A44_Terminal_15_switch/Control/Value">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A47_Terminal_15_redundant_switch/Control/Value">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/STATUS_B_CAN/RX/KeySts">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/STATUS_C_NCM2_Enable">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+    <TestbenchLabel Id="()://Model Root/IOUserInterface/BCM/Aussenlicht_Heck/C41_trunk_power_striker_extended_switch/Control/Value">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+	<TestbenchLabel Id="()://Model Root/IOUserInterface/BCM/Gangwahl/P_Verriegelt@S_State/Control/Value">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+  </TestbenchLabelList>
+  <TestbenchLabelList PortId="">
+    <TestbenchLabel Id="">
+      <TestbenchSimpleType Type="StringValue" />
+    </TestbenchLabel>
+  </TestbenchLabelList>
+  <MappingTable>
+    <RasterMappingList>
+      <RasterMapping PortId="" FrameworkRasterName="" TestbenchRasterName="" />
+    </RasterMappingList>
+    <LabelMappingList>
+	<LabelMapping>
+        <TestbenchLabelReference LabelId="()://Model Root/IOUserInterface/BCM/Gangwahl/P_Verriegelt@S_State/Control/Value" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_HW_RearCompartment_switch_SA" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://Model Root/IOUserInterface/BCM/Aussenlicht_Heck/C41_trunk_power_striker_extended_switch/Control/Value" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_HW_RearCompartment_switch_DF" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A44_Terminal_15_switch/Control/Value" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_TcSen_bTerm15_1" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A47_Terminal_15_redundant_switch/Control/Value" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_TcSen_bTerm15_2" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://Model Root/IOUserInterface/BCM/Klemmensteuerung/A54_Terminal_S_switch/Control/Value" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_TcSen_bTermS" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/CAN/NPS_INFO/TX/ParkingLightsCommand" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_NPS_ParkingLightsCommand" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/StopStartSts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_NCM_StopStartSts" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/EngineSts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_NCM_EngineSts" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_NFR_NFR_Speed_FA" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/NFR_Speed_FA_FailSts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_NFR_NFR_Speed_FA_FailSts" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/BRAKE_FE3/TX/BRAKE_FE3_Enable" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_C1CAN_BRAKE_FE3_Enable" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/STATUS_C_NCM2/TX/STATUS_C_NCM2_Enable" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="si_sys_C1CAN_STATUS_C_NCM2_Enable" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C1_CAN/STATUS_B_CAN/RX/KeySts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="so_sys_F040_KeySts_C1CAN" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/C2_CAN/STATUS_B_CAN/RX/KeySts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="so_sys_F040_KeySts_C2CAN" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="()://BusSystems/CAN/CAN/STATUS_NBC/RX/KeySts" PortId="Port5">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="so_sys_F040_KeySts_BHCAN" />
+      </LabelMapping>
+      <LabelMapping>
+        <TestbenchLabelReference LabelId="" PortId="">
+          <FromSimple>
+            <OneToOne />
+          </FromSimple>
+        </TestbenchLabelReference>
+        <FrameworkLabelReference LabelId="" />
+      </LabelMapping>
+    </LabelMappingList>
+    <StringMappingList>
+      <StringMappingGroup PortId="">
+        <StringMapping FrameworkString="" TestbenchString="" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="T:\ConfigurationDesk\MQB_BCM_SCLX_1\MQB_BCM_SCLX_1\Build Results\MQB_BCM_SCLX_1.sdf" />
+        <StringMapping FrameworkString="SystemDescriptionId" TestbenchString="a3f7a0ae-4af7-4f78-afe3-023c12da4903" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port1">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="T:\HIL_Model_Scalexio\MQB_BCM_SCLX_1\MQB_BCM_SCLX_1\Build Results\MQB_BCM_SCLX_1.sdf" />
+        <StringMapping FrameworkString="SystemDescriptionId" TestbenchString="89ed2f65-46cb-4a44-af8e-d9fcb517310d" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port2">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="T:\HIL_Model_Scalexio\MQB_BCM_SCLX_1\MQB_BCM_SCLX_1\Build Results\MQB_BCM_SCLX_1.sdf" />
+        <StringMapping FrameworkString="SystemDescriptionId" TestbenchString="661d35a6-f18c-4bc3-b359-f66abcb1a9fe" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port3">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="T:\HIL_Model_Scalexio\MQB_BCM_SCLX_1\MQB_BCM_SCLX_1\Build Results\MQB_BCM_SCLX_1.sdf" />
+        <StringMapping FrameworkString="SystemDescriptionId" TestbenchString="c023dc70-6168-4535-a424-f79ce29f84ff" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port4">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="T:\HIL_Model_Scalexio\MQB_BCM_SCLX_1\MQB_BCM_SCLX_1\Build Results\MQB_BCM_SCLX_1.sdf" />
+        <StringMapping FrameworkString="SystemDescriptionId" TestbenchString="6c83fb4b-4633-4d0d-8f7a-5b0239f11f45" />
+      </StringMappingGroup>
+      <StringMappingGroup PortId="Port5">
+        <StringMapping FrameworkString="SystemDescriptionFile" TestbenchString="P:\Ferrari\Model_Exp_Files_Ferrari\CDNG_Experiment\Project_BCM_Ferrari\Variable Descriptions\bcm_37w.sdf\bcm_37w.sdf" />
+      </StringMappingGroup>
+    </StringMappingList>
+  </MappingTable>
+</Mapping>

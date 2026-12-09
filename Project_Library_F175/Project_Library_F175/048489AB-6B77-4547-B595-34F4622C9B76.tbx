@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TemplateBlock xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  SchemaVersion="1.9"><Block xsi:type = "MainLibrary.Serial" Name="u'Wait_Param'" Author="u'dSPACE GmbH, Paderborn, Germany'" Description="u''" LibraryDescription="u'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1596525195.535" ModifyTime="1627574255.16" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{048489AB-6B77-4547-B595-34F4622C9B76}'" EnableMode="True" CollapsedState="True" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects><DOB xsi:type = "MainLibrary.String"  Name="u'Parameter'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1622184984.626" ModifyTime="1622185058.759" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="u''" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSString"></DOB>
+</DataObjects>
+<SubSystems><Block xsi:type = "MainLibrary.Serial" Name="u'Serial'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1622184832.038" ModifyTime="1627574255.16" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{CF2F47F4-727C-4D4D-8CD5-E2328E8CECC9}'" EnableMode="True" CollapsedState="False" ConstructorType= "tam_mainlibrary.DSSerial" ><DataObjects><DOB xsi:type = "MainLibrary.Float"  Name="u'Param_Time'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1622185124.265" ModifyTime="1622185132.006" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="0.0" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSFloat"></DOB>
+</DataObjects>
+<SubSystems><Block xsi:type = "MainLibrary.ExecFile" Name="u'Parameters'" Author="u'SBC1KOR'" Description="u''" LibraryDescription="u'To execute a Python file.'" ResultLevel="0" CreationDate="1602128894.994" ModifyTime="1627574255.16" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{01EE4F84-977F-47DD-852D-9947D8FDB4E7}'" EnableMode="True" ConstructorType= "tam_mainlibrary.DSExecFile" ><File Name="'File'" Author="u'SBC1KOR'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1602128478.573" ModifyTime="1627574255.16" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="False" CommandForEdit="u'pass'"><Value PathName="u'P:\\Ferrari\\AuD_Work_Folder_Ferrari\\HiL_Mapping_Files_Ferrari\\F175_Parameters.py'" PathType="0" AttachmentName="u''" Attachment="False"></Value>
+</File>
+<DataObjects></DataObjects>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+<Block xsi:type = "MainLibrary.Exec" Name="u'Exec1'" Author="u'SBC1KOR'" Description="u''" LibraryDescription="u'To execute valid Python code.'" ResultLevel="0" CreationDate="1602128832.963" ModifyTime="1622185142.803" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{9BBBE14D-50F4-44A6-BC21-961DACE38F87}'" EnableMode="True" Command="u'y = self.Parameter\n#print y\nconfig = Parameter_Value[y]\n#print config\n\nself.Param_Time = float(config)\n'" ConstructorType= "tam_mainlibrary.DSExec" ><DataObjects></DataObjects>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+<Block xsi:type = "Standard.LibraryLinkBlock" Name="u'Wait'" Author="u'sbc1kor'" Description="u''" LibraryDescription="'To execute subsystems sequentially.'" ResultLevel="0" CreationDate="1622184816.683" ModifyTime="1622185147.936" _CustomAttributes="{}" DevelopmentNode="u''" Guid="u'{8F351470-BB78-4401-B31F-9FBC04520019}'" EnableMode="True" CollapsedState="True" CustomLibraryLink="u'BCM Common Library.Wait'" IsDynamicLink="True" ConstructorType= "tam_librarylinks.LibraryLinkBlock" ><SubSystems></SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+<InheritedDataObjects><DOB xsi:type = "MainLibrary.Float"  Name="u'Time'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1495531092.827" ModifyTime="1622185147.936" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u'Param_Time'" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="0.0" Values="[]" ValuesOnly="False" ConstructorType = "tam_mainlibrary.DSFloat"></DOB>
+</InheritedDataObjects>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</SubSystems>
+<GraphicalRepresentation Color="0" FlagVector="0" CommentPosition="'[0,0]'"></GraphicalRepresentation>
+</Block>
+</TemplateBlock>

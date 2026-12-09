@@ -1,0 +1,121 @@
+/*@!Encoding:1252*/
+/*
+ * CAPL Test Module - usage example of the F175 library
+ * ----------------------------------------------------------------------------
+ * Re-implementation of the first three frames of
+ *   TSH14489 TC_F040_DiagOf_BRAKE_FE3_Speed_FA_FailSts_During_KeyOFF
+ * on top of capl_library/F175_Lib.cin. It shows how the AutomationDesk blocks map:
+ *   RT_WriteVariable                 -> F175_WriteVar
+ *   Wait                             -> F175_Wait
+ *   F175_Capture_Initalize           -> F175_TrkAdd
+ *   BCM_BEG_F175_Capturing_TestBlock -> F175_CaptureStart / F175_CaptureStop
+ *   Signal_is_Constant               -> F175_CheckConstant
+ *   Raising_n_Falling_EdgeCounts...  -> F175_CheckEdges
+ *   ClearDTCs_and_Check_for_NoErrors -> F175_ClearAndCheckNoDtc
+ *   Check_DTC_Status                 -> F175_CheckDtcStatus
+ *
+ * NOT compiled / NOT run. The si_* / so_* variable names are taken from the
+ * original test; they must exist as system variables in namespace "HIL".
+ */
+
+includes
+{
+  #include "..\F175_Lib.cin"
+}
+
+variables
+{
+  const dword WAIT_PRE_MS      = 1000;
+  const dword WAIT_STEP2_MS    = 1000;
+  const dword WAIT_STEP3_MS    = 2500;
+  const dword OBSERVE_AFTER_MS = 2000;   // capture tail after stimulus (assumption, not in source)
+
+  char gDtcSpeedFa[8] = "U1A2292";
+
+  int gTrkBody;
+  int gTrkAccess;
+  int gTrkBh;
+}
+
+testfunction _Preconditions()
+{
+  TestStep("PRE", "Key off, speed signal OK, NFR_SPEED message enabled");
+
+  F175_WriteVar("si_sys_TcSen_bTerm15_1",          0);
+  F175_WriteVar("si_sys_TcSen_bTerm15_2",          0);
+  F175_WriteVar("si_sys_TcSen_bTermS",             0);
+  F175_WriteVar("si_sys_NFR_NFR_Speed_FA",         0);
+  F175_WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  F175_Wait(WAIT_PRE_MS);
+
+  F175_WriteVar("si_sys_NCM_StopStartSts",         0);
+  F175_WriteVar("si_sys_NCM_EngineSts",            0);
+  F175_WriteVar("si_sys_NFR_SPEED_Enable",         1);
+  F175_WriteVar("si_sys_NFR_SPEED_crc",            1);
+
+  F175_DiagSession("PRE", 3);
+  F175_ClearAndCheckNoDtc("PRE");
+}
+
+void _InitTrackers()
+{
+  F175_TrkClear();
+  gTrkBody   = F175_TrkAdd("so_sys_F040_KeySts_BODYCAN",   0.5);
+  gTrkAccess = F175_TrkAdd("so_sys_F040_KeySts_ACCESSCAN", 0.5);
+  gTrkBh     = F175_TrkAdd("so_sys_F040_KeySts_BHCAN",     0.5);
+}
+
+testcase TC_01_KeyStsEdges_NoStimulus()
+{
+  TestStep("TC_01", "Observe KeySts edges without stimulus; DTC U1A2292 must be Not_Active");
+
+  F175_CaptureStart(F175_SAMPLE_MS);
+  F175_Wait(OBSERVE_AFTER_MS);
+  F175_CaptureStop();
+
+  F175_CheckEdges("TC_01", gTrkBody,   1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  F175_CheckEdges("TC_01", gTrkAccess, 1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  F175_CheckEdges("TC_01", gTrkBh,     1, 0, 0, 0, 4.0, 0.0, 1.0, 0.0);
+  F175_CheckDtcStatus("TC_01", gDtcSpeedFa, F175_DTC_NOT_ACTIVE);
+}
+
+testcase TC_02_FailStsSet_KeyStsConstant1()
+{
+  TestStep("TC_02", "Speed_FA_FailSts 0 -> 1 during key off; KeySts stays 1, DTC still Not_Active");
+
+  F175_CaptureStart(F175_SAMPLE_MS);
+  F175_WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  F175_Wait(WAIT_STEP2_MS);
+  F175_WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 1);
+  F175_Wait(OBSERVE_AFTER_MS);
+  F175_CaptureStop();
+
+  F175_CheckConstant("TC_02", gTrkBody,   1, 0.0);
+  F175_CheckConstant("TC_02", gTrkAccess, 1, 0.0);
+  F175_CheckConstant("TC_02", gTrkBh,     1, 0.0);
+  F175_CheckDtcStatus("TC_02", gDtcSpeedFa, F175_DTC_NOT_ACTIVE);
+}
+
+testcase TC_03_FailStsReset_KeyStsConstant4_DtcActive()
+{
+  TestStep("TC_03", "Speed_FA_FailSts = 0; KeySts constant 4, DTC U1A2292 Active");
+
+  F175_CaptureStart(F175_SAMPLE_MS);
+  F175_WriteVar("si_sys_NFR_NFR_Speed_FA_FailSts", 0);
+  F175_Wait(WAIT_STEP3_MS + OBSERVE_AFTER_MS);
+  F175_CaptureStop();
+
+  F175_CheckConstant("TC_03", gTrkBody,   4, 0.0);
+  F175_CheckConstant("TC_03", gTrkAccess, 4, 0.0);
+  F175_CheckConstant("TC_03", gTrkBh,     4, 0.0);
+  F175_CheckDtcStatus("TC_03", gDtcSpeedFa, F175_DTC_ACTIVE);
+}
+
+void MainTest()
+{
+  _InitTrackers();
+  _Preconditions();
+  TC_01_KeyStsEdges_NoStimulus();
+  TC_02_FailStsSet_KeyStsConstant1();
+  TC_03_FailStsReset_KeyStsConstant4_DtcActive();
+}

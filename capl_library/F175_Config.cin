@@ -1,0 +1,34 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Config.cin - central settings of the F175 CAPL test library
+ * ----------------------------------------------------------------------------
+ * Replacement for the dSPACE "HiL_Mapping_Files" configuration that was loaded
+ * with ExecFile blocks. Only project-wide constants are kept here; per-test
+ * data (DTC lists, parameters, signal names) stays in the test module.
+ *
+ * STATUS: written from the analysis of the AutomationDesk library. NOT compiled
+ * and NOT run in CANoe. Compile once in CANoe 20 and fix API details if needed.
+ */
+
+variables
+{
+  // ---- System variable namespaces (adapter layer, see F175_Signals.cin) ----
+  char   gF175NsHil[32]      = "HIL";   // bus-signal / HIL label variables (si_*, so_*)
+  char   gF175NsIo[32]       = "VT";    // VT System I/O variables (adapt to your VT config)
+
+  // ---- Sampling -------------------------------------------------------------
+  const int    F175_SAMPLE_MS      = 10;      // default capture period
+  const double F175_EPS            = 0.0005;  // numeric compare epsilon
+
+  // ---- Diagnostics (UDS, CDD ECU qualifier "NBC") --------------------------
+  const dword  F175_DIAG_TIMEOUT_MS = 3000;   // response timeout
+  const int    F175_SEC_LEVEL_SUPPLIER = 5;   // 0x27 05/06, key calculated from seed
+  const int    F175_SEC_LEVEL_FIXKEY   = 3;   // 0x27 03/04, constant key 00 09 99 99 (as in source)
+  const dword  F175_SEC_MASK       = 0x2DCF57A9;
+  const int    F175_SEC_ROUNDS     = 109;     // 0x4A + 0x23 in the source
+
+  // ---- DTC states used by the dSPACE blocks --------------------------------
+  const int    F175_DTC_NOT_ACTIVE = 0;
+  const int    F175_DTC_ACTIVE     = 1;       // status bit0 testFailed = 1
+  const int    F175_DTC_PASSIVE    = 2;       // confirmed (bit3) = 1, testFailed = 0
+}

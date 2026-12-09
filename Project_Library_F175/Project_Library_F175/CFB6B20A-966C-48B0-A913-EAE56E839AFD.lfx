@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'TermCtrl'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1599203883.721" ModifyTime="1676264516.329" _CustomAttributes="{}" Guid="u'{CFB6B20A-966C-48B0-A913-EAE56E839AFD}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "089DBDBB-7D50-4818-999C-BBEB169F8D57.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "4180DB71-826D-4A08-ACD0-5023B19B0679.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

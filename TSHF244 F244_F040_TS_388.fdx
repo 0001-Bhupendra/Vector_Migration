@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.Folder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'TSHF244 F244_F040_TS_388'" Author="u'isi7kor'" Description="u''" LibraryDescription="u'Represents the folder of a specific project.'" ResultLevel="0" CreationDate="1532413145.66" ModifyTime="1776597124.26" _CustomAttributes="{}" Guid="u'{6D72F4ED-7D31-4701-85FE-C98F0E35AF26}'" EnableMode="True" CollapsedState="False" ConstructorType = "tam_standard.DSFolder">
+<DataObjects></DataObjects>
+<SubSystems><Standard.Sequence XMLFileReference = "A366BD54-D871-4960-B0D1-FA84825B58F5.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "2659867B-EB68-4696-9EE0-C5D20861F1FD.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "4473E5AA-0C51-453B-9154-6D67CCC327C1.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "4619FC86-1D52-4C90-86BA-F5CD5CD5D75A.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "1A623661-9B9F-4296-AD75-DB69566D03AE.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "26A8A2AF-D204-4209-B959-7C6538E07AB9.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "83FD1B7A-07F4-4230-B20A-86CBA41F4C74.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "B01AAEC8-3412-459E-9889-7E77BA389550.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "8FCC7A44-5DDB-4F52-B100-9594BCD78D03.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "7D099C59-58A3-4B44-AC12-DA3089BDF128.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "CE8781B4-40E9-47EA-9434-05DEB85EE6D8.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "1132FFF1-78CF-4558-8826-3BCD4D96DC0C.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "876E9362-F0B9-4AFD-91A9-D200B214DF88.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "99406AB0-8AB6-468A-AA34-1FA637AE6AF3.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "0B02AF29-3ED3-42F4-A6B1-5F63974831D8.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "CEBE47E3-4A37-436A-8A3C-753AAD32C254.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "BB18B3BB-3545-4D7A-8829-F2D4233C1AD3.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "58324D5F-A7C7-4565-A97C-A37391711D35.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "2578E8AA-41DE-49A0-A424-F1457F976316.sqx"></Standard.Sequence>
+<Standard.Sequence XMLFileReference = "BEEFC172-8779-4E2E-81B9-E95A4DFAE320.sqx"></Standard.Sequence>
+</SubSystems></Standard.Folder>

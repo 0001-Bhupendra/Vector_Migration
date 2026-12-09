@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Bus_Log_Lib'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1623913455.11" ModifyTime="1643779160.566" _CustomAttributes="{}" Guid="u'{8E212AF1-E952-4921-A97D-5DCC417750E7}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "DE4FC70A-ADF3-4A39-8CFF-0A88AE8BCCA9.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "9CAC5CD6-868C-41D4-8316-52288B56B89C.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "41BDF1AA-6445-4F71-87AC-11B58C6D0C36.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "A9B8A0A6-3C83-4AF1-BBF7-C08104D0F1CD.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

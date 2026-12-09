@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'DTC_Qua_DeQua_Time'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1669357191.639" ModifyTime="1669357246.825" _CustomAttributes="{}" Guid="u'{0F0FA00D-AE20-409C-B40F-2038DD965160}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "CEE561A7-9BD4-491B-8897-D7FA1F775B4B.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "EE1D0632-BE88-4D29-ADB2-C98D39149E9D.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

@@ -1,0 +1,49 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Lib.cin - master include of the F175 CAPL test library
+ * ----------------------------------------------------------------------------
+ * Usage in a test module:
+ *
+ *   includes
+ *   {
+ *     #include "..\F175_Lib.cin"     // adapt the relative path to your test module
+ *   }
+ *
+ * Requirements in the CANoe configuration:
+ *   - DBC / LDF files assigned to the channels
+ *   - CDD (NBC_Ferrari_BCM_x.x.cdd) assigned as diagnostic description, ECU qualifier "NBC"
+ *   - system variables of namespaces "HIL" (labels) and "VT" (I/O), see F175_Config.cin
+ *
+ * Contents
+ *   F175_Config.cin   constants, namespaces
+ *   F175_Report.cin   verdict helpers
+ *   F175_Signals.cin  variable access, wait, impulse stimulus
+ *   F175_Sampler.cin  capture + constant / edges / impulse / blinking / edge-delta checks
+ *   F175_Msg.cin      cyclic message test, message presence
+ *   F175_Diag.cin     UDS session, security access, DTC read / clear / check / timing
+ *
+ * STATUS: not compiled, not run. Review the "VERIFY ON FIRST COMPILE" note in F175_Diag.cin.
+ */
+
+includes
+{
+  #include "F175_Config.cin"
+  #include "F175_Report.cin"
+  #include "F175_Signals.cin"
+  #include "F175_Sampler.cin"
+  #include "F175_Msg.cin"
+  #include "F175_Diag.cin"
+}
+
+on stopMeasurement
+{
+  F175_CaptureStop();
+  F175_MsgMeasureStop();
+  F175_TesterPresentStop();
+  F175_UserCleanup();
+}
+
+// Add project specific cleanup here (this include owns the only "on stopMeasurement").
+void F175_UserCleanup()
+{
+}

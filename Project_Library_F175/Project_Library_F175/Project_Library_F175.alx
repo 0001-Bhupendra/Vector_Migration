@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.CustomLibrary xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Project_Library_F175'" Author="u'YAD4KOR'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1596525382.066" ModifyTime="1674634359.33" _CustomAttributes="{}" Guid="u'{B0D348DD-4E08-4405-8BFF-1DC67C0CB30C}'" EnableMode="True" CollapsedState="False" BookmarkHierarchyPathes="[]" BreakpointHierarchyPaths="[]" ConstructorType = "tam_standard.DSLibRootCustom">
+<GraphicalItems></GraphicalItems>
+<DataObjects><DOB xsi:type = "MainLibrary.String"  Name="u'Raster_XCP'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="1" CreationDate="1648731674.165" ModifyTime="1674144299.788" _CustomAttributes="{}" ProtoType="u''" ReferenceName="u''" InDOB="True" OutDOB="True" CommandForEdit="u'pass'" Value="u'2ms time synchronous'" Values="[u'2ms time synchronous', u'Hardware Polling [10ms]']" ValuesOnly="True" ConstructorType = "tam_mainlibrary.DSString"></DOB>
+</DataObjects>
+<SubSystems><Standard.LibraryFolder XMLFileReference = "B1A0307D-D89D-470B-BD65-200D01FE80F3.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "B30CB317-C61E-4F88-965A-8B930CDA804D.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "065BD130-3227-4621-9E7A-9417AEC6D846.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "E75C55E2-4510-482D-9CBA-E421853FE835.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "4B1CA0E4-6670-4839-B5F7-F002E70E786E.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "9D189992-6747-42BB-BF42-EC5F0CD4FD7F.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "CFB6B20A-966C-48B0-A913-EAE56E839AFD.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "A5EBAE1E-43F8-47DE-902F-60F219ABC030.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "70D751B0-ACF5-45E4-9257-EAC11D6BA7A5.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "DD164F24-3F6F-4BF0-830C-7DC80BD336A8.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "86D0DDE8-9356-40F6-8F74-CE7EBFC1A010.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "98D62AF5-CB39-42AF-BCBC-2714238A63AC.lfx"></Standard.LibraryFolder>
+<Standard.LibraryFolder XMLFileReference = "510A98B4-C3CE-40C8-9BAC-A2273C8D75C9.lfx"></Standard.LibraryFolder>
+</SubSystems></Standard.CustomLibrary>

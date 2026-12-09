@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'Miscellaneous'" Author="u'sbc1kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1674634359.327" ModifyTime="1674634659.076" _CustomAttributes="{}" Guid="u'{510A98B4-C3CE-40C8-9BAC-A2273C8D75C9}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "74585093-2802-4F03-8B68-1F2089AAB081.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "BB2FD915-C448-45B6-B17E-1287916FF6CA.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

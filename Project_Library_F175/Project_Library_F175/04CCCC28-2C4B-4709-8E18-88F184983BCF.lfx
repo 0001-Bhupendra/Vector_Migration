@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Standard.LibraryFolder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="1.9" Name="u'PrePostConditions'" Author="u'rke6kor'" Description="u''" LibraryDescription="u''" ResultLevel="0" CreationDate="1497265058.75" ModifyTime="1599662910.918" _CustomAttributes="{}" Guid="u'{04CCCC28-2C4B-4709-8E18-88F184983BCF}'" EnableMode="True" CollapsedState="True" ConstructorType = "tam_standard.DSLibFolderCustom">
+<DataObjects></DataObjects>
+<SubSystems><Block XMLFileReference = "B8306CB5-E559-422B-BAD3-63754F48D0E5.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "10C787FB-059F-4CB3-BB95-E9200EE468F6.tbx" Type = "MainLibrary.Serial"></Block>
+<Block XMLFileReference = "00AB2084-B7EE-4914-96DB-79EEB11C078B.tbx" Type = "MainLibrary.Serial"></Block>
+</SubSystems></Standard.LibraryFolder>

@@ -1,0 +1,86 @@
+/*@!Encoding:1252*/
+/*
+ * F175_Signals.cin - signal / HIL access adapter
+ * ----------------------------------------------------------------------------
+ * Replaces BCM Common Library.RT_WriteVariable, XIL API Convenience.Read/Write
+ * and BCM Common Library.Wait.
+ *
+ * All stimuli and observed values are system variables:
+ *   - namespace gF175NsHil : bus-signal / HIL labels (si_*, so_*, sys_*)
+ *   - namespace gF175NsIo  : VT System I/O (replacement of Model Root/IOUserInterface)
+ * Bind these variables to the DBC/LDF signals or VT channels in CANoe
+ * (Symbol Mapping / VT System configuration). Only these functions touch the
+ * variables, so switching to direct signal access means changing this file only.
+ *
+ * "Wait" must be a testfunction because testWaitForTimeout() is only allowed in
+ * test cases / test functions.
+ */
+
+variables
+{
+  int gF175Ok = 0;     // result of the last testfunction that reports a status
+}
+
+// RT_WriteVariable
+void F175_WriteVar(char name[], double value)
+{
+  TestStep("Stim", "%s = %f", name, value);
+  sysSetVariableFloat(gF175NsHil, name, value);
+}
+
+// XIL Read of a bus / HIL label
+double F175_ReadVar(char name[])
+{
+  return sysGetVariableFloat(gF175NsHil, name);
+}
+
+// HIL I/O (VT System) write / read
+void F175_IoWrite(char name[], double value)
+{
+  TestStep("Stim", "IO %s = %f", name, value);
+  sysSetVariableFloat(gF175NsIo, name, value);
+}
+
+double F175_IoRead(char name[])
+{
+  return sysGetVariableFloat(gF175NsIo, name);
+}
+
+// BCM Common Library.Wait (seconds in the source, milliseconds here)
+testfunction F175_Wait(dword ms)
+{
+  testWaitForTimeout(ms);
+}
+
+// Poll a variable until |value - expected| <= tol or timeout. Result in gF175Ok.
+testfunction F175_WaitForVar(char tc[], char name[], double expected, double tol, dword timeoutMs)
+{
+  dword waited;
+
+  gF175Ok = 0;
+  waited = 0;
+  while (waited <= timeoutMs)
+  {
+    if (F175_InTol(F175_ReadVar(name), expected, tol))
+    {
+      gF175Ok = 1;
+      break;
+    }
+    testWaitForTimeout(10);
+    waited += 10;
+  }
+
+  if (gF175Ok)
+    testStepPass(tc, "%s reached %f within %d ms", name, expected, waited);
+  else
+    testStepFail(tc, "%s did not reach %f within %d ms (last %f)", name, expected, timeoutMs, F175_ReadVar(name));
+}
+
+// Impulse_Signal: minV -> maxV for timeS seconds -> minV
+testfunction F175_Impulse(char name[], double minV, double maxV, double timeS)
+{
+  F175_WriteVar(name, minV);
+  F175_WriteVar(name, maxV);
+  testWaitForTimeout((dword)(timeS * 1000.0));
+  F175_WriteVar(name, minV);
+}

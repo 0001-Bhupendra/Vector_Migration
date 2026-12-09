@@ -1,0 +1,41 @@
+# Tester_Present
+
+Source: `9D62EFB4-C89D-4161-840E-09E6A24CAEFC.tbx`
+
+- `MainLibrary.Serial` **Tester_Present**
+  - condition: `self.Function == "Enable"`
+  - `MainLibrary.Serial` **Serial**
+    - condition: `self.Function == "Enable"`
+    - `MainLibrary.IfThenElse` **IfThenElse**
+      - condition: `self.Function == "Enable"`
+      - condition: `self.Function == "Enable"`
+      - condition: `self.Function == "Enable"`
+      - `Standard.LibraryLinkBlock` **Write** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_Enable`
+        - param `Value` (in=True out=False) = `1`
+      - `Standard.LibraryLinkBlock` **Write1** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_PeriodicalOn`
+        - param `Value` (in=True out=False) = `1`
+      - `Standard.LibraryLinkBlock` **Write2** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_1`
+        - param `Value` (in=True out=False) = `2`
+      - `Standard.LibraryLinkBlock` **Write3** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_2`
+        - param `Value` (in=True out=False) = `62`
+      - `Standard.LibraryLinkBlock` **Write4** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/TPDU_UDSFUNC_3`
+        - param `Value` (in=True out=False) = `128`
+      - `Standard.LibraryLinkBlock` **Write5** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_CycleTime`
+        - param `Value` (in=True out=False) = `2`
+      - `MetaTemplate.Frame` **Set_Status** -> `Test Builder.AddVerdict`
+        - attr: State=PrototypeInstance
+        - param `Attributes` (in=True out=False) = `{u'NameInReport': u'Enable Tester Present'}`
+        - param `Message` (in=True out=False) = `Tester Present Enabled`
+      - `Standard.LibraryLinkBlock` **Write** -> `XIL API Convenience.Write`
+        - param `Variable` (in=True out=False) = `()://BusSystems/CAN/C1_CAN/UDS_DIAG_REQ_FUNC/TX/UDS_DIAG_REQ_FUNC_Enable`
+        - param `Value` (in=True out=False) = `0`
+      - `MetaTemplate.Frame` **Set_Status** -> `Test Builder.AddVerdict`
+        - attr: State=PrototypeInstance
+        - param `Attributes` (in=True out=False) = `{u'NameInReport': u'Disable Tester Present'}`
+        - param `Message` (in=True out=False) = `Tester Present Disabled`
